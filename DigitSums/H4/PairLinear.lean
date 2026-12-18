@@ -13,7 +13,7 @@ import DigitSums.H4.PLCube
 /-!
 # PairLinear (Q8010): the pair estimate for linear `P`
 
-PR "Linear polynomials", pair case. Proof chain (everything proved except ONE sub-lemma):
+PR "Linear polynomials", pair case. Proof chain (everything PROVED; no sorry):
 
 * `pair_linear` ⇐ `PL.pair_linear_runs` (runs of length `H = b^η`, incomplete runs,
   recentred twists, trivial bound on bad pairs).
@@ -47,16 +47,23 @@ PR "Linear polynomials", pair case. Proof chain (everything proved except ONE su
   `PL.carry_density` (`Int.claim_block_deletion_carry`).
 * `PL.retained_split`, PROVED from `PL.schedule_counts` + `PL.pair_density` (density of the
   difference of two independent uniform draws from one-draw arc counts).
-* `PL.schedule_counts` (THE ONLY SORRY): existence of the PR's schedule — endpoints `E`, retained
+* `PL.schedule_counts`, PROVED from `PL.schedule_explicit` + `PL.restricted_tests` +
+  `PL.restricted_lower` + `PL.restricted_arc_count`: the PR's schedule — endpoints `E`, retained
   endpoint `U = b^w` in the `T5` window, draw assignment `σ`, nonempty draw sets `T` with uniform
   laws `π` and the deletion restrictions — such that for every coordinate at most
-  `C L^{1/ns} |T| / L'` draws put `a k₁ τ / U mod 1` into any arc of length `1/L'`. Proved tools
-  for it (PLAP.lean): `free_arc_count` (free / interval / bottom draws, Erdős–Turán with `T5`,
-  `T2`), `restricted_arc_count` (restricted draws, 2D Fejér `Int.claim_block_deletion_fejer2`),
-  `dist1_restr` (restricted draws in `dist1` form satisfy the deletion restriction). Still to do:
-  the exceptional pairs `h₁ U + h₂ V = 0` (label 1, `V > U`) and test plumbing from `Good`
-  (`T1`, `T3`, `T4`), the lower bound `|T| ≥ ε J` (`Int.claim_block_deletion_ET_lower`, `T1`),
-  and the explicit schedule (endpoints `v₀ + j ⌊η/q₂⌋`, `σ` injective).
+  `C L^{1/ns} |T| / L'` draws put `a k₁ τ / U mod 1` into any arc of length `1/L'`.
+* `PL.restricted_tests`, PROVED: the 2D test of `Int.claim_block_deletion_fejer2` off the
+  exceptional pairs `h₁ U + h₂ V = 0` (label 1, `V > U`: at most `2 (1/(6ε)) U/V + 1` of them;
+  none for label 1 below `U` since `L' V ≤ U`; none for label 2), from `T1` (`h₂ = 0`), `T5`
+  (`h₁ = 0`), `T3` (label 2), `T4` (label 1).
+* `PL.schedule_explicit`, PROVED (`q₂ ≥ 10^6`, `η ≥ 10^5 (q₂ + a + 1)`): endpoints
+  `E = {v₀ + jℓ : j < m} ∪ {e}` (`ℓ = ⌊η/q₂⌋`, `m = ⌊(e - v₀)/ℓ⌋`, gaps in `[ℓ, 2ℓ)`; `PL.apE`),
+  `w` the least `v₀ + jℓ` with `100 w ≥ 5η` (gap `ℓ`, `UR`), `σ (lab, v) = 1 + 2 ⌊(v - v₀)/ℓ⌋ + [lab]`
+  (injective on `delSet E w`, decoded back in `T`), interval coordinate `[0, b^{⌊η/150⌋}) ⊆ [0, Δ)`,
+  bottom coordinate `b^{v₀} [0, J/b^{v₀})`, restricted coordinates `‖a k τ/V‖ ≤ ε_v`,
+  `ε_v = b^{prev(v) - ⌊ℓ/ns⌋}/(2V)` (deletion restriction by `PL.dist1_restr`), free coordinates
+  `[0, J)`; one-draw counts by `PL.free_arc_count` (`PL.se_free`) with `T5` / `T2`, constant `C = 3`;
+  numerics `PL.se_restr_num`, `PL.se_restr_lab`.
 -/
 
 open Finset Classical
@@ -3526,7 +3533,331 @@ lemma dt_num (b η q₂ Lx : ℕ) (hb : 2 ≤ b) (hq₂ : 2000 ≤ q₂) (hη : 
   have e1 : J / L' + 8 * J / L' + J / L' = 10 * J * L'⁻¹ := by ring
   linarith
 
-/-- SUB-LEMMA (OPEN) `restricted_tests` (exceptional pairs and test plumbing): for a good pair,
+/-! ## The explicit schedule (Q10117 order: degree 1 for primes): endpoints, numerics, one-draw
+counts. Used by `restricted_tests` and `schedule_explicit` below. -/
+
+
+/-- the explicit endpoints: `v₀ + j ℓ` for `j < m = ⌊(e - v₀)/ℓ⌋`, then `e`. -/
+def apV (v₀ e lv j : ℕ) : ℕ := if j < (e - v₀) / lv then v₀ + j * lv else e
+
+/-- the explicit endpoint set `{apV j : j ≤ m}`. -/
+def apE (v₀ e lv : ℕ) : Finset ℕ := (range ((e - v₀) / lv + 1)).image (apV v₀ e lv)
+
+section AP
+variable (v₀ e lv : ℕ)
+
+lemma ap_m_mul (hlv : 0 < lv) : (e - v₀) / lv * lv ≤ e - v₀ ∧ e - v₀ < ((e - v₀) / lv + 1) * lv := by
+  have h := Nat.div_add_mod (e - v₀) lv
+  have h2 := Nat.mod_lt (e - v₀) hlv
+  constructor
+  · rw [Nat.mul_comm]; omega
+  · rw [Nat.add_mul, one_mul, Nat.mul_comm]; omega
+
+lemma ap_m_pos (hlv : 0 < lv) (hle : v₀ + lv ≤ e) : 1 ≤ (e - v₀) / lv := by
+  rw [Nat.le_div_iff_mul_le hlv]; omega
+
+lemma apV_lt_m (j : ℕ) (hj : j < (e - v₀) / lv) : apV v₀ e lv j = v₀ + j * lv := by
+  unfold apV; rw [if_pos hj]
+
+lemma apV_m : apV v₀ e lv ((e - v₀) / lv) = e := by
+  unfold apV; rw [if_neg (lt_irrefl _)]
+
+lemma apV_succ_le (hlv : 0 < lv) (j : ℕ) (hj : j < (e - v₀) / lv) :
+    apV v₀ e lv j + lv ≤ e := by
+  rw [apV_lt_m v₀ e lv j hj]
+  have h1 := (ap_m_mul v₀ e lv hlv).1
+  have h2 : (j + 1) * lv ≤ (e - v₀) / lv * lv := Nat.mul_le_mul_right _ hj
+  rw [Nat.add_mul, one_mul] at h2
+  omega
+
+lemma apV_strict (hlv : 0 < lv) (i j : ℕ) (hij : i < j) (hj : j ≤ (e - v₀) / lv) :
+    apV v₀ e lv i < apV v₀ e lv j := by
+  have hi : i < (e - v₀) / lv := by omega
+  rcases Nat.lt_or_ge j ((e - v₀) / lv) with hj' | hj'
+  · rw [apV_lt_m v₀ e lv i hi, apV_lt_m v₀ e lv j hj']
+    have : i * lv < j * lv := Nat.mul_lt_mul_of_pos_right hij hlv
+    omega
+  · have hjm : j = (e - v₀) / lv := by omega
+    rw [hjm, apV_m]
+    have := apV_succ_le v₀ e lv hlv i hi
+    omega
+
+lemma apV_mono (hlv : 0 < lv) (i j : ℕ) (hij : i ≤ j) (hj : j ≤ (e - v₀) / lv) :
+    apV v₀ e lv i ≤ apV v₀ e lv j := by
+  rcases Nat.lt_or_ge i j with h | h
+  · exact (apV_strict v₀ e lv hlv i j h hj).le
+  · rw [show i = j by omega]
+
+lemma apV_zero (hlv : 0 < lv) (hle : v₀ + lv ≤ e) : apV v₀ e lv 0 = v₀ := by
+  rw [apV_lt_m v₀ e lv 0 (by have := ap_m_pos v₀ e lv hlv hle; omega)]; simp
+
+lemma apV_bounds (hlv : 0 < lv) (hle : v₀ + lv ≤ e) (j : ℕ) (hj : j ≤ (e - v₀) / lv) :
+    v₀ ≤ apV v₀ e lv j ∧ apV v₀ e lv j ≤ e := by
+  constructor
+  · have := apV_mono v₀ e lv hlv 0 j (Nat.zero_le _) hj
+    rwa [apV_zero v₀ e lv hlv hle] at this
+  · have := apV_mono v₀ e lv hlv j _ hj le_rfl
+    rwa [apV_m v₀ e lv] at this
+
+lemma apV_idx (hlv : 0 < lv) (j : ℕ) (hj : j ≤ (e - v₀) / lv) :
+    (apV v₀ e lv j - v₀) / lv = j := by
+  rcases Nat.lt_or_ge j ((e - v₀) / lv) with hj' | hj'
+  · rw [apV_lt_m v₀ e lv j hj', show v₀ + j * lv - v₀ = j * lv by omega, Nat.mul_div_cancel _ hlv]
+  · rw [show j = (e - v₀) / lv by omega, apV_m]
+
+lemma mem_apE (v : ℕ) : v ∈ apE v₀ e lv ↔ ∃ j, j ≤ (e - v₀) / lv ∧ apV v₀ e lv j = v := by
+  unfold apE; rw [mem_image]
+  constructor
+  · rintro ⟨j, hj, rfl⟩; rw [mem_range] at hj; exact ⟨j, by omega, rfl⟩
+  · rintro ⟨j, hj, rfl⟩; exact ⟨j, by rw [mem_range]; omega, rfl⟩
+
+lemma apE_card : (apE v₀ e lv).card ≤ (e - v₀) / lv + 1 := by
+  unfold apE; exact card_image_le.trans (by rw [card_range])
+
+lemma apE_sup (hlv : 0 < lv) (hle : v₀ + lv ≤ e) : (apE v₀ e lv).sup id = e := by
+  apply le_antisymm
+  · refine Finset.sup_le (fun v hv => ?_)
+    obtain ⟨j, hj, rfl⟩ := (mem_apE v₀ e lv v).mp hv
+    exact (apV_bounds v₀ e lv hlv hle j hj).2
+  · have : e ∈ apE v₀ e lv := (mem_apE v₀ e lv e).mpr ⟨_, le_rfl, apV_m v₀ e lv⟩
+    exact le_sup (f := id) this
+
+lemma apE_prev (hlv : 0 < lv) (j : ℕ) (hj1 : 1 ≤ j) (hj : j ≤ (e - v₀) / lv) :
+    prevE (apE v₀ e lv) (apV v₀ e lv j) = apV v₀ e lv (j - 1) := by
+  unfold prevE
+  apply le_antisymm
+  · refine Finset.sup_le (fun u hu => ?_)
+    rw [mem_filter] at hu
+    obtain ⟨i, hi, rfl⟩ := (mem_apE v₀ e lv u).mp hu.1
+    have hij : i < j := by
+      by_contra hc
+      have := apV_mono v₀ e lv hlv j i (by omega) hi
+      omega
+    exact apV_mono v₀ e lv hlv i (j - 1) (by omega) (by omega)
+  · have hm : apV v₀ e lv (j - 1) ∈ (apE v₀ e lv).filter (· < apV v₀ e lv j) := by
+      rw [mem_filter]
+      exact ⟨(mem_apE v₀ e lv _).mpr ⟨j - 1, by omega, rfl⟩,
+        apV_strict v₀ e lv hlv (j - 1) j (by omega) hj⟩
+    exact le_sup (f := id) hm
+
+lemma apV_gap (hlv : 0 < lv) (j : ℕ) (hj1 : 1 ≤ j) (hj : j ≤ (e - v₀) / lv) :
+    lv ≤ apV v₀ e lv j - apV v₀ e lv (j - 1) ∧ apV v₀ e lv j - apV v₀ e lv (j - 1) < 2 * lv := by
+  have hj0 : j - 1 < (e - v₀) / lv := by omega
+  rw [apV_lt_m v₀ e lv (j - 1) hj0]
+  rcases Nat.lt_or_ge j ((e - v₀) / lv) with hj' | hj'
+  · rw [apV_lt_m v₀ e lv j hj']
+    have : (j - 1) * lv + lv = j * lv := by
+      rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hj1]
+    omega
+  · have hjm : j = (e - v₀) / lv := by omega
+    rw [hjm, apV_m]
+    have hmm := ap_m_mul v₀ e lv hlv
+    have : ((e - v₀) / lv - 1) * lv + lv = (e - v₀) / lv * lv := by
+      rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel (by omega)]
+    rw [Nat.add_mul, one_mul] at hmm
+    omega
+
+end AP
+
+lemma se_Hr_eq (b η : ℕ) (hb : 2 ≤ b) (c : ℝ) : Hr b η ^ c = (b : ℝ) ^ ((η : ℝ) * c) := by
+  unfold Hr
+  rw [← Real.rpow_natCast (b : ℝ) η, ← Real.rpow_mul (by positivity)]
+
+lemma se_Hr_le (b η : ℕ) (hb : 2 ≤ b) (c : ℝ) (m : ℕ) (h : (η : ℝ) * c ≤ m) :
+    Hr b η ^ c ≤ (b : ℝ) ^ m := by
+  have hb1 : (1 : ℝ) ≤ b := by exact_mod_cast (by omega : 1 ≤ b)
+  rw [se_Hr_eq b η hb, ← Real.rpow_natCast (b : ℝ) m]
+  exact Real.rpow_le_rpow_of_exponent_le hb1 h
+
+lemma se_le_Hr (b η : ℕ) (hb : 2 ≤ b) (c : ℝ) (m : ℕ) (h : (m : ℝ) ≤ (η : ℝ) * c) :
+    (b : ℝ) ^ m ≤ Hr b η ^ c := by
+  have hb1 : (1 : ℝ) ≤ b := by exact_mod_cast (by omega : 1 ≤ b)
+  rw [se_Hr_eq b η hb, ← Real.rpow_natCast (b : ℝ) m]
+  exact Real.rpow_le_rpow_of_exponent_le hb1 h
+
+lemma se_lt_Hr_mul (b η : ℕ) (hb : 2 ≤ b) (c : ℝ) (m l : ℕ) (h : (m : ℝ) < l + (η : ℝ) * c) :
+    (b : ℝ) ^ m < (b : ℝ) ^ l * Hr b η ^ c := by
+  have hb1 : (1 : ℝ) < b := by exact_mod_cast (by omega : 1 < b)
+  rw [se_Hr_eq b η hb, ← Real.rpow_natCast (b : ℝ) m, ← Real.rpow_natCast (b : ℝ) l,
+    ← Real.rpow_add (by positivity)]
+  exact Real.rpow_lt_rpow_of_exponent_lt hb1 h
+
+lemma se_div_Hr (b η : ℕ) (hb : 2 ≤ b) (X c : ℝ) : X / Hr b η ^ (-c) = X * Hr b η ^ c := by
+  rw [Real.rpow_neg (Hr_pos b η hb).le, div_inv_eq_mul]
+
+lemma se_pow_le (b : ℕ) (hb : 2 ≤ b) {x y : ℕ} (h : x ≤ y) : (b : ℝ) ^ x ≤ (b : ℝ) ^ y :=
+  pow_le_pow_right₀ (by exact_mod_cast (by omega : 1 ≤ b)) h
+
+lemma se_two_pow (b : ℕ) (hb : 2 ≤ b) (k : ℕ) : (2 : ℝ) ^ k ≤ (b : ℝ) ^ k :=
+  pow_le_pow_left₀ (by norm_num) (by exact_mod_cast hb) k
+
+/-- the numerical side of a one-draw count: `N/δ ≤ n/L'` from exponents. -/
+lemma se_hn (b η : ℕ) (hb : 2 ≤ b) (c : ℝ) (mc : ℕ) (hmc : (η : ℝ) * c ≤ mc) (eN eL en : ℕ)
+    (h : eN + mc + eL ≤ en) :
+    ((b ^ eN : ℕ) : ℝ) / Hr b η ^ (-c) ≤ ((b ^ en : ℕ) : ℝ) / ((b ^ eL : ℕ) : ℝ) := by
+  rw [se_div_Hr b η hb]
+  have hL0 : (0 : ℝ) < ((b ^ eL : ℕ) : ℝ) := by exact_mod_cast (show 0 < b ^ eL by positivity)
+  rw [le_div_iff₀ hL0]
+  have h1 := se_Hr_le b η hb c mc hmc
+  push_cast
+  have h2 : (b : ℝ) ^ eN * (b : ℝ) ^ mc * (b : ℝ) ^ eL ≤ (b : ℝ) ^ en := by
+    rw [← pow_add, ← pow_add]; exact se_pow_le b hb h
+  have h3 : (0 : ℝ) ≤ (b : ℝ) ^ eN := by positivity
+  have h4 : (0 : ℝ) ≤ (b : ℝ) ^ eL := by positivity
+  calc (b : ℝ) ^ eN * Hr b η ^ c * (b : ℝ) ^ eL ≤ (b : ℝ) ^ eN * (b : ℝ) ^ mc * (b : ℝ) ^ eL := by
+        gcongr
+    _ ≤ _ := h2
+
+/-- one-draw arc count for a scaled progression `{s m : m < n}` (from `free_arc_count`). -/
+lemma se_free (s n N L' : ℕ) (hL : 0 < L') (hs : 0 < s) (ξ δ c : ℝ) (hδ : 0 < δ)
+    (htest : ∀ m : ℕ, 1 ≤ m → m ≤ N → δ ≤ dist1 ((m : ℝ) * ((s : ℝ) * ξ)))
+    (hLN : 8 * L' ≤ N) (hn : (N : ℝ) / δ ≤ n / L') :
+    ((((range n).image (fun m : ℕ => ((s * m : ℕ) : ℤ))).filter
+      (fun τ : ℤ => Int.fract ((τ : ℝ) * ξ - c) < 1 / (L' : ℝ))).card : ℝ)
+      ≤ 3 * (((range n).image (fun m : ℕ => ((s * m : ℕ) : ℤ))).card : ℝ) / L' := by
+  have hinj : Function.Injective (fun m : ℕ => ((s * m : ℕ) : ℤ)) := by
+    intro x y hxy
+    have h1 : s * x = s * y := by simp only at hxy; exact_mod_cast hxy
+    exact Nat.eq_of_mul_eq_mul_left hs h1
+  rw [filter_image, card_image_of_injective _ hinj, card_image_of_injective _ hinj, card_range]
+  have hfa := free_arc_count n N L' hL ((s : ℝ) * ξ) δ c hδ htest
+  have heq : (range n).filter (fun m : ℕ => Int.fract (((((s * m : ℕ) : ℤ)) : ℝ) * ξ - c) < 1 / (L' : ℝ))
+      = (range n).filter (fun τ : ℕ => Int.fract ((τ : ℝ) * ((s : ℝ) * ξ) - c) < 1 / (L' : ℝ)) := by
+    refine filter_congr (fun m _ => ?_)
+    push_cast; ring_nf
+  rw [heq]
+  refine hfa.trans ?_
+  have hLr : (0 : ℝ) < L' := by exact_mod_cast hL
+  have h8 : 8 * (n : ℝ) / ((N : ℝ) + 1) ≤ n / L' := by
+    have : (8 : ℝ) * L' ≤ N := by exact_mod_cast hLN
+    rw [div_le_div_iff₀ (by positivity) hLr]
+    have hn0 : (0 : ℝ) ≤ n := by positivity
+    nlinarith
+  have e : 3 * (n : ℝ) / L' = n / L' + n / L' + n / L' := by ring
+  linarith
+
+lemma se_8L (b lv : ℕ) (hb : 2 ≤ b) (hlv : 1 ≤ lv) : 8 * b ^ lv ≤ (b ^ lv) ^ 100 := by
+  have h2 : 2 ≤ b ^ lv := le_trans hb (Nat.le_self_pow (by omega) b)
+  have h99 : 2 ^ 99 ≤ (b ^ lv) ^ 99 := Nat.pow_le_pow_left h2 99
+  have : (b ^ lv) ^ 100 = b ^ lv * (b ^ lv) ^ 99 := by ring
+  rw [this, Nat.mul_comm 8]
+  exact Nat.mul_le_mul_left _ (le_trans (by norm_num) h99)
+
+
+lemma se_J (b η : ℕ) : ((Jη b η : ℕ) : ℝ) = (b : ℝ) ^ (18 * η / 100) := by
+  unfold Jη; push_cast; rfl
+
+lemma se_N (b lv : ℕ) : ((((b ^ lv) ^ 100 : ℕ)) : ℝ) = (b : ℝ) ^ (lv * 100) := by
+  push_cast; rw [pow_mul]
+
+/-- the numerical certificate of a restricted coordinate with `ε = b^{P-s}/(2 b^v)`. -/
+lemma se_restr_num (b : ℕ) (hb : 2 ≤ b) (η lv P v s : ℕ) (hsl : s ≤ lv)
+    (hgap1 : P + lv ≤ v) (hgap2 : v < P + 2 * lv) (hlv : 2 ≤ lv)
+    (hη : 4 + 103 * lv + (15 * η / 100 + 1) ≤ 18 * η / 100) :
+    0 < ((b ^ (P - s) : ℕ) : ℝ) / (2 * ((b ^ v : ℕ) : ℝ)) ∧
+    ((b ^ (P - s) : ℕ) : ℝ) / (2 * ((b ^ v : ℕ) : ℝ)) ≤ 1 / 6 ∧
+    1 / (6 * (((b ^ (P - s) : ℕ) : ℝ) / (2 * ((b ^ v : ℕ) : ℝ))))
+      ≤ ((((b ^ lv) ^ 100 : ℕ)) : ℝ) ∧
+    ((b ^ (P - s) : ℕ) : ℝ) / (2 * ((b ^ v : ℕ) : ℝ)) * ((b ^ v : ℕ) : ℝ)
+      < ((b ^ (P - s) : ℕ) : ℝ) ∧
+    8 * (Jη b η : ℝ) / ((((b ^ lv) ^ 100 : ℕ) : ℝ) + 1)
+        + (1 + Real.log ((((b ^ lv) ^ 100 : ℕ)) : ℝ)) / Hr b η ^ (-(15 : ℝ) / 100)
+      ≤ ((b ^ (P - s) : ℕ) : ℝ) / (2 * ((b ^ v : ℕ) : ℝ)) * Jη b η ∧
+    8 / Hr b η ^ (-(15 : ℝ) / 100)
+      ≤ ((b ^ (P - s) : ℕ) : ℝ) / (2 * ((b ^ v : ℕ) : ℝ)) * Jη b η / ((b ^ lv : ℕ) : ℝ) := by
+  have hR : ((b ^ (P - s) : ℕ) : ℝ) = (b : ℝ) ^ (P - s) := by push_cast; rfl
+  have hV : ((b ^ v : ℕ) : ℝ) = (b : ℝ) ^ v := by push_cast; rfl
+  have hL : ((b ^ lv : ℕ) : ℝ) = (b : ℝ) ^ lv := by push_cast; rfl
+  have hJ : ((Jη b η : ℕ) : ℝ) = (b : ℝ) ^ (18 * η / 100) := se_J b η
+  rw [hR, hV, hL, hJ, se_N b lv]
+  set R : ℝ := (b : ℝ) ^ (P - s) with hRd
+  set V : ℝ := (b : ℝ) ^ v with hVd
+  set N : ℝ := (b : ℝ) ^ (lv * 100) with hNd
+  set J : ℝ := (b : ℝ) ^ (18 * η / 100) with hJd
+  have hR0 : 0 < R := by positivity
+  have hV0 : 0 < V := by positivity
+  have hN0 : 0 < N := by positivity
+  have hJ0 : 0 < J := by positivity
+  have hm15 : (η : ℝ) * ((15 : ℝ) / 100) ≤ ((15 * η / 100 + 1 : ℕ) : ℝ) := by
+    have h1 : 15 * η < 100 * (15 * η / 100 + 1) := by omega
+    have h2 : ((15 * η : ℕ) : ℝ) < ((100 * (15 * η / 100 + 1) : ℕ) : ℝ) := by exact_mod_cast h1
+    push_cast at h2 ⊢; linarith
+  have hδ : ∀ X : ℝ, 0 ≤ X → X / Hr b η ^ (-(15 : ℝ) / 100) ≤ X * (b : ℝ) ^ (15 * η / 100 + 1) := by
+    intro X hX
+    rw [show (-(15 : ℝ) / 100) = -((15 : ℝ) / 100) by ring, se_div_Hr b η hb]
+    exact mul_le_mul_of_nonneg_left (se_Hr_le b η hb _ _ hm15) hX
+  set m15 := 15 * η / 100 + 1 with hm15d
+  refine ⟨by positivity, ?_, ?_, ?_, ?_, ?_⟩
+  · -- ε ≤ 1/6
+    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    have h1 : (b : ℝ) ^ 2 * R ≤ V := by
+      rw [hRd, hVd, ← pow_add]; exact se_pow_le b hb (by omega)
+    have h2 := se_two_pow b hb 2
+    nlinarith
+  · have e : 1 / (6 * (R / (2 * V))) = V / (3 * R) := by field_simp; ring
+    rw [e, div_le_iff₀ (by positivity)]
+    have h1 : V ≤ R * N := by rw [hRd, hVd, hNd, ← pow_add]; exact se_pow_le b hb (by omega)
+    nlinarith
+  · have e : R / (2 * V) * V = R / 2 := by field_simp
+    rw [e]; linarith
+  · have hlog : 1 + Real.log N ≤ N := by have := Real.log_le_sub_one_of_pos hN0; linarith
+    have h1 : 8 * J / (N + 1) ≤ R / (2 * V) * J / 2 := by
+      rw [div_le_iff₀ (by positivity)]
+      have h5 : (2 : ℝ) ^ 5 * V ≤ R * N := by
+        refine le_trans (mul_le_mul_of_nonneg_right (se_two_pow b hb 5) hV0.le) ?_
+        rw [hRd, hVd, hNd, ← pow_add, ← pow_add]; exact se_pow_le b hb (by omega)
+      have e : R / (2 * V) * J / 2 * (N + 1) = J * (R * N + R) / (4 * V) := by field_simp; ring
+      rw [e, le_div_iff₀ (by positivity)]
+      nlinarith
+    have h2 : (1 + Real.log N) / Hr b η ^ (-(15 : ℝ) / 100) ≤ R / (2 * V) * J / 2 := by
+      have hl0 : 0 ≤ 1 + Real.log N := by
+        have : 0 ≤ Real.log N := Real.log_nonneg (one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ b)))
+        linarith
+      refine (hδ _ hl0).trans ?_
+      have h3 : (2 : ℝ) ^ 2 * V * (N * (b : ℝ) ^ m15) ≤ R * J := by
+        refine le_trans (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right (se_two_pow b hb 2) hV0.le) (by positivity)) ?_
+        rw [hRd, hVd, hNd, hJd, ← pow_add, ← pow_add, ← pow_add, ← pow_add]
+        exact se_pow_le b hb (by omega)
+      have e : R / (2 * V) * J / 2 = R * J / (4 * V) := by field_simp; ring
+      rw [e, le_div_iff₀ (by positivity)]
+      have : (1 + Real.log N) * (b : ℝ) ^ m15 ≤ N * (b : ℝ) ^ m15 :=
+        mul_le_mul_of_nonneg_right hlog (by positivity)
+      nlinarith
+    linarith
+  · refine (hδ 8 (by norm_num)).trans ?_
+    have e : R / (2 * V) * J / (b : ℝ) ^ lv = R * J / (2 * V * (b : ℝ) ^ lv) := by field_simp
+    rw [e, le_div_iff₀ (by positivity)]
+    have h3 : (2 : ℝ) ^ 4 * (V * (b : ℝ) ^ lv * (b : ℝ) ^ m15) ≤ R * J := by
+      refine le_trans (mul_le_mul_of_nonneg_right (se_two_pow b hb 4) (by positivity)) ?_
+      rw [hRd, hVd, hJd, ← pow_add, ← pow_add, ← pow_add, ← pow_add]
+      exact se_pow_le b hb (by omega)
+    nlinarith
+
+/-- the exceptional-count certificate for label 1 (`w ≤ P`). -/
+lemma se_restr_lab (b : ℕ) (hb : 2 ≤ b) (P v s w lv ns : ℕ) (hsP : s ≤ P) (hwP : w ≤ P)
+    (hs : s = lv / ns) :
+    2 * (1 / (6 * (((b ^ (P - s) : ℕ) : ℝ) / (2 * ((b ^ v : ℕ) : ℝ))))) * (b : ℝ) ^ w / (b : ℝ) ^ v
+      ≤ (b : ℝ) ^ ((lv : ℝ) / ns) := by
+  have hR : ((b ^ (P - s) : ℕ) : ℝ) = (b : ℝ) ^ (P - s) := by push_cast; rfl
+  have hV : ((b ^ v : ℕ) : ℝ) = (b : ℝ) ^ v := by push_cast; rfl
+  rw [hR, hV]
+  have hb0 : (0 : ℝ) < b := by exact_mod_cast (by omega : 0 < b)
+  have hR0 : (0 : ℝ) < (b : ℝ) ^ (P - s) := by positivity
+  have hV0 : (0 : ℝ) < (b : ℝ) ^ v := by positivity
+  have e : 2 * (1 / (6 * ((b : ℝ) ^ (P - s) / (2 * (b : ℝ) ^ v)))) * (b : ℝ) ^ w / (b : ℝ) ^ v
+      = 2 / 3 * ((b : ℝ) ^ w / (b : ℝ) ^ (P - s)) := by field_simp; ring
+  rw [e]
+  have h1 : (b : ℝ) ^ w / (b : ℝ) ^ (P - s) ≤ (b : ℝ) ^ s := by
+    rw [div_le_iff₀ hR0, ← pow_add]; exact se_pow_le b hb (by omega)
+  have h2 : (b : ℝ) ^ s ≤ (b : ℝ) ^ ((lv : ℝ) / ns) := by
+    rw [← Real.rpow_natCast]
+    refine Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast (by omega : 1 ≤ b)) ?_
+    rw [hs]; exact Nat.cast_div_le
+  have h3 : (0 : ℝ) ≤ (b : ℝ) ^ w / (b : ℝ) ^ (P - s) := by positivity
+  nlinarith
+
+/-- SUB-LEMMA (PROVED) `restricted_tests` (exceptional pairs and test plumbing): for a good pair,
 `U = b^w` in the `T5` window and `V = b^v` in the `T1` window, the 2D test of
 `Int.claim_block_deletion_fejer2` holds with `δ = H^{-.15}` off an exceptional set `Ex` (the pairs
 with `h₁ U + h₂ V = 0`, label 1 only), of size `≤ 2 (1/(6ε)) U/V + 1` when label 1 and `V > U`, and
@@ -3544,9 +3875,142 @@ theorem restricted_tests (b a η lv K k₁ k₂ w v Lx : ℕ) (hb : 2 ≤ b)
         |h₂| ≤ (⌊1 / (3 * (1 / ((b ^ Lx : ℕ) : ℝ)))⌋₊ : ℤ) → (h₁, h₂) ≠ (0, 0) → (h₁, h₂) ∉ Ex →
         Hr b η ^ (-(15 : ℝ) / 100) ≤ dist1 (h₁ * ((((a * (if lab then k₁ else k₂)) : ℕ) : ℝ)
           / (b : ℝ) ^ v) + h₂ * (((a * k₁ : ℕ) : ℝ) / (b : ℝ) ^ w)) := by
-  sorry
+  obtain ⟨hT1a, hT1b, _hT2, hT3, hT4, hT5⟩ := hgood
+  have hb0 : (0 : ℝ) < b := by exact_mod_cast (by omega : 0 < b)
+  have hb1 : (1 : ℝ) ≤ b := by exact_mod_cast (by omega : 1 ≤ b)
+  have hHr1 := Hr_one_le b η hb
+  set M1 : ℕ := ⌊1 / (6 * ε)⌋₊ with hM1
+  set M2 : ℕ := ⌊1 / (3 * (1 / ((b ^ Lx : ℕ) : ℝ)))⌋₊ with hM2
+  set Nn : ℕ := (b ^ lv) ^ 100 with hNn
+  set Lr : ℝ := ((b ^ Lx : ℕ) : ℝ) with hLr
+  have hLr0 : 0 < Lr := by rw [hLr]; exact_mod_cast (show 0 < b ^ Lx by positivity)
+  have hLrb : Lr = (b : ℝ) ^ Lx := by rw [hLr]; push_cast; rfl
+  have hM1N : (M1 : ℝ) ≤ Nn := (Nat.floor_le (by positivity)).trans hεN
+  have hM1e : (M1 : ℝ) ≤ 1 / (6 * ε) := Nat.floor_le (by positivity)
+  have hM2L : (M2 : ℝ) ≤ Lr / 3 := by
+    have := Nat.floor_le (show (0 : ℝ) ≤ 1 / (3 * (1 / Lr)) by positivity)
+    rw [hM2]; refine this.trans (le_of_eq ?_); field_simp
+  have hM2N : (M2 : ℝ) ≤ Nn := by rw [← hLrb] at hLx; linarith
+  have hNbz : Nb b lv = (Nn : ℤ) := by unfold Nb; rfl
+  have hbd1 : ∀ h : ℤ, |h| ≤ (M1 : ℤ) → |h| ≤ Nb b lv := by
+    intro h hh; rw [hNbz]
+    have : (M1 : ℤ) ≤ (Nn : ℤ) := by exact_mod_cast (show (M1 : ℝ) ≤ (Nn : ℝ) from hM1N)
+    linarith
+  have hbd2 : ∀ h : ℤ, |h| ≤ (M2 : ℤ) → |h| ≤ Nb b lv := by
+    intro h hh; rw [hNbz]
+    have : (M2 : ℤ) ≤ (Nn : ℤ) := by exact_mod_cast (show (M2 : ℝ) ≤ (Nn : ℝ) from hM2N)
+    linarith
+  set kl : ℕ := if lab then k₁ else k₂ with hkl
+  have hT1l : T1 b a η lv K kl := by rw [hkl]; split_ifs; exacts [hT1a, hT1b]
+  -- the exceptional set
+  set Bq : ℤ := ((b : ℤ) ^ (v - w)) with hBq
+  set R : ℤ := (M1 : ℤ) / Bq with hR
+  set Ex : Finset (ℤ × ℤ) := if lab = true ∧ w < v then
+      (Icc (-R) R).image (fun h₂ : ℤ => (-h₂ * Bq, h₂)) else ∅ with hEx
+  have hBq0 : 0 < Bq := by rw [hBq]; positivity
+  refine ⟨Ex, ?_, ?_⟩
+  · split_ifs with hc
+    · rw [hEx, if_pos hc]
+      refine (Nat.cast_le.mpr card_image_le).trans ?_
+      rw [Int.card_Icc]
+      have hR0 : 0 ≤ R := by rw [hR]; exact Int.ediv_nonneg (by positivity) hBq0.le
+      have e1 : ((R + 1 - -R).toNat : ℝ) = 2 * (R : ℝ) + 1 := by
+        have : R + 1 - -R = 2 * R + 1 := by ring
+        rw [this]
+        have h2 : (0 : ℤ) ≤ 2 * R + 1 := by linarith
+        rw [show (((2 * R + 1).toNat : ℕ) : ℝ) = (((2 * R + 1).toNat : ℤ) : ℝ) by norm_cast,
+          Int.toNat_of_nonneg h2]
+        push_cast; ring
+      rw [e1]
+      have hRB : (R : ℝ) * Bq ≤ M1 := by
+        have := Int.ediv_mul_le (M1 : ℤ) hBq0.ne'
+        rw [← hR] at this; exact_mod_cast this
+      have hBqr : (Bq : ℝ) = (b : ℝ) ^ v / (b : ℝ) ^ w := by
+        rw [hBq]; push_cast; rw [pow_sub₀ _ hb0.ne' hc.2.le]; field_simp
+      have hBq0r : (0 : ℝ) < Bq := by exact_mod_cast hBq0
+      have : (R : ℝ) ≤ (1 / (6 * ε)) * (b : ℝ) ^ w / (b : ℝ) ^ v := by
+        have h1 : (R : ℝ) ≤ M1 / Bq := by rw [le_div_iff₀ hBq0r]; exact hRB
+        refine h1.trans ?_
+        rw [hBqr, div_div_eq_mul_div]
+        exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hM1e (by positivity))
+          (by positivity)
+      have e2 : 2 * (1 / (6 * ε)) * (b : ℝ) ^ w / (b : ℝ) ^ v
+          = 2 * ((1 / (6 * ε)) * (b : ℝ) ^ w / (b : ℝ) ^ v) := by ring
+      linarith
+    · rw [hEx, if_neg hc]; simp
+  · intro h₁ h₂ hh₁ hh₂ hne hnEx
+    have hδ5 : Hr b η ^ (-(15 : ℝ) / 100) ≤ Hr b η ^ (-(5 : ℝ) / 1000) :=
+      Real.rpow_le_rpow_of_exponent_le hHr1 (by norm_num)
+    by_cases h20 : h₂ = 0
+    · have h10 : h₁ ≠ 0 := by rintro rfl; exact hne (by rw [h20])
+      have := hT1l v hVR h₁ h10 (hbd1 h₁ hh₁)
+      convert this using 2
+      rw [h20]; push_cast; ring
+    by_cases h10 : h₁ = 0
+    · have := hT5 w hUR h₂ h20 (hbd2 h₂ hh₂)
+      refine hδ5.trans (this.trans (le_of_eq ?_))
+      congr 1
+      rw [h10]; push_cast; ring
+    cases hlb : lab
+    · have := hT3 w v hUR hVR h₂ h₁ h20 h10 (hbd2 h₂ hh₂) (hbd1 h₁ hh₁)
+      convert this using 2
+      simp only [hkl, hlb, Bool.false_eq_true, ↓reduceIte]
+      push_cast; ring
+    · obtain ⟨hvw, hpos⟩ := hlab hlb
+      have hnz : (h₂ : ℝ) / (b : ℝ) ^ w + (h₁ : ℝ) / (b : ℝ) ^ v ≠ 0 := by
+        intro h0
+        have hU0 : (0 : ℝ) < (b : ℝ) ^ w := by positivity
+        have hV0 : (0 : ℝ) < (b : ℝ) ^ v := by positivity
+        have key : (h₂ : ℝ) * (b : ℝ) ^ v + (h₁ : ℝ) * (b : ℝ) ^ w = 0 := by
+          field_simp at h0; linarith
+        by_cases hwv : w < v
+        · apply hnEx
+          have hc : lab = true ∧ w < v := ⟨hlb, hwv⟩
+          rw [hEx, if_pos hc, mem_image]
+          have hsplit : (b : ℝ) ^ v = (b : ℝ) ^ w * (Bq : ℝ) := by
+            rw [hBq]; push_cast; rw [← pow_add]; congr 1; omega
+          have hh1 : (h₁ : ℝ) = -(h₂ : ℝ) * Bq := by
+            rw [hsplit] at key
+            have : (b : ℝ) ^ w * ((h₂ : ℝ) * Bq + h₁) = 0 := by linarith
+            rcases mul_eq_zero.mp this with h | h
+            · linarith
+            · linarith
+          have hh1z : h₁ = -h₂ * Bq := by exact_mod_cast hh1
+          refine ⟨h₂, ?_, by rw [hh1z]⟩
+          rw [mem_Icc]
+          have habs : |h₂| * Bq ≤ (M1 : ℤ) := by
+            have : |h₁| = |h₂| * Bq := by rw [hh1z, abs_mul, abs_neg, abs_of_pos hBq0]
+            rw [← this]; exact hh₁
+          have := Int.le_ediv_of_mul_le hBq0 habs
+          rw [← hR] at this
+          exact abs_le.mp this
+        · have hvw' : v < w := by omega
+          have hX : (b : ℝ) ^ Lx * (b : ℝ) ^ v ≤ (b : ℝ) ^ w := by
+            rcases hpos with h | h
+            · exact absurd h hwv
+            · exact h
+          have habs : |(h₂ : ℝ)| * (b : ℝ) ^ v = |(h₁ : ℝ)| * (b : ℝ) ^ w := by
+            have : (h₂ : ℝ) * (b : ℝ) ^ v = -((h₁ : ℝ) * (b : ℝ) ^ w) := by linarith
+            rw [← abs_of_pos hV0, ← abs_of_pos hU0, ← abs_mul, ← abs_mul, this, abs_neg]
+          have h1r : (1 : ℝ) ≤ |(h₁ : ℝ)| := by
+            have : (1 : ℤ) ≤ |h₁| := Int.one_le_abs h10
+            exact_mod_cast this
+          have hh2r : |(h₂ : ℝ)| ≤ (M2 : ℝ) := by
+            have : |h₂| ≤ (M2 : ℤ) := hh₂
+            exact_mod_cast this
+          have h3 : (b : ℝ) ^ Lx * (b : ℝ) ^ v ≤ |(h₂ : ℝ)| * (b : ℝ) ^ v := by
+            rw [habs]
+            calc (b : ℝ) ^ Lx * (b : ℝ) ^ v ≤ (b : ℝ) ^ w := hX
+              _ ≤ |(h₁ : ℝ)| * (b : ℝ) ^ w := by nlinarith
+          have h4 : (b : ℝ) ^ Lx ≤ |(h₂ : ℝ)| := le_of_mul_le_mul_right h3 hV0
+          rw [← hLrb] at h4
+          linarith
+      have := hT4 w v hUR hVR h₂ h₁ h20 h10 (hbd2 h₂ hh₂) (hbd1 h₁ hh₁) hnz
+      convert this using 2
+      simp only [hkl, hlb, ↓reduceIte]
+      push_cast; ring
 
-/-- SUB-LEMMA (OPEN) `schedule_explicit` (the explicit schedule): endpoints `E` (`v₀ + j⌊η/q₂⌋`
+/-- SUB-LEMMA (PROVED) `schedule_explicit` (the explicit schedule): endpoints `E` (`v₀ + j⌊η/q₂⌋`
 and `e`), retained endpoint `U = b^w` in the `T5` window, an injective coordinate assignment `σ`,
 the interval coordinate `[0, Δ)`, the bottom coordinate (multiples of `b^{v₀}`), restricted
 coordinates `{τ < J : ‖a k_i τ / V‖ ≤ ε}` with `ε b^v < b^{p - s}` (so the deletion restriction holds by
@@ -3592,7 +4056,364 @@ theorem schedule_explicit (b : ℕ) (hb : 2 ≤ b) (P : Polynomial ℤ) (hd : P.
                 + (1 + Real.log ((((b ^ (η / q₂)) ^ 100 : ℕ)) : ℝ)) / Hr b η ^ (-(15 : ℝ) / 100)
                   ≤ ε * Jη b η ∧
               8 / Hr b η ^ (-(15 : ℝ) / 100) ≤ ε * Jη b η / ((b ^ (w - prevE E w) : ℕ) : ℝ))) := by
-  sorry
+  have ha : 1 ≤ (P.coeff 1).toNat := by
+    have hc : P.coeff 1 = P.leadingCoeff := by rw [Polynomial.leadingCoeff, hd]
+    rw [hc]; omega
+  set a := (P.coeff 1).toNat with ha_def
+  refine ⟨1000000, fun q₂ hq₂ => ?_⟩
+  refine ⟨2 * (4 * q₂ * (q₁ + 1)) + D + 3, by omega, fun ns hns => ?_⟩
+  refine ⟨4 * q₂ * (q₁ + 1) + 1, 3, by norm_num, 100000 * (q₂ + a + 1), ?_⟩
+  intro η hη X K hK hKX hKq k₁ hk₁ k₂ hk₂ hgood x₀ hx₀
+  set Em := 4 * q₂ * (q₁ + 1) with hEm
+  set K'' := 2 * Em + D + 3 with hK''
+  set lv := η / q₂ with hlv
+  set v₀ := v0L η with hv₀
+  set e := eH b K η with he
+  set s := lv / ns with hs
+  have hv₀d : v₀ = η / 100 + 1 := rfl
+  have hq₂0 : 0 < q₂ := by omega
+  have hη1 : 100000 * q₂ + 100000 * a + 100000 ≤ η := by
+    have : 100000 * (q₂ + a + 1) = 100000 * q₂ + 100000 * a + 100000 := by ring
+    omega
+  have hqlv : q₂ * lv ≤ η := Nat.mul_div_le η q₂
+  have hdm : q₂ * lv + η % q₂ = η := Nat.div_add_mod η q₂
+  have hmod := Nat.mod_lt η hq₂0
+  have hlv6 : 1000000 * lv ≤ η := by
+    have : 1000000 * lv ≤ q₂ * lv := Nat.mul_le_mul_right _ hq₂
+    omega
+  have hlv5 : 5 ≤ lv := by
+    rw [hlv, Nat.le_div_iff_mul_le hq₂0]; omega
+  have hlv0 : 0 < lv := by omega
+  -- the size of `K`
+  have hK2 : b ^ (2 * η) ≤ K := by
+    have h1 : ((b ^ (2 * η) : ℕ) : ℝ) ≤ (K : ℝ) := by
+      refine le_trans (le_of_eq ?_) hK
+      unfold Hr; push_cast; rw [← pow_mul, Nat.mul_comm]
+    exact_mod_cast h1
+  have hlogK : 2 * η ≤ Nat.log b K := Nat.le_log_of_pow_le (by omega) hK2
+  have hlogK' : Nat.log b K ≤ q₁ * (η + 1) := by
+    have := Nat.log_mono_right (b := b) hKq; rwa [Nat.log_pow (by omega)] at this
+  have hK0 : 1 ≤ K := le_trans (Nat.one_le_pow _ _ (by omega)) hK2
+  have hed : e = Nat.log b K + η / 100 := rfl
+  have hle : v₀ + lv ≤ e := by rw [hed, hv₀d]; omega
+  set m := (e - v₀) / lv with hm
+  have hmEm : m ≤ Em := by
+    rw [hm]; apply Nat.div_le_of_le_mul
+    have h1 : η ≤ 2 * (q₂ * lv) := by
+      have : q₂ ≤ q₂ * lv := Nat.le_mul_of_pos_right _ hlv0
+      omega
+    have h2 : e ≤ (q₁ + 1) * (2 * η) := by
+      have : q₁ ≤ q₁ * η := Nat.le_mul_of_pos_right _ (by omega)
+      have e2 : (q₁ + 1) * (2 * η) = 2 * (q₁ * η) + 2 * η := by ring
+      have e3 : q₁ * (η + 1) = q₁ * η + q₁ := by ring
+      omega
+    calc e - v₀ ≤ e := Nat.sub_le _ _
+      _ ≤ (q₁ + 1) * (2 * η) := h2
+      _ ≤ (q₁ + 1) * (2 * (2 * (q₂ * lv))) := Nat.mul_le_mul_left _ (by omega)
+      _ = lv * Em := by rw [hEm]; ring
+  set E := apE v₀ e lv with hE
+  -- the retained endpoint `w`: the least `v₀ + j ℓ` with `100 w ≥ 5 η`
+  obtain ⟨A, hA⟩ : ∃ A, A = 5 * η - 100 * v₀ := ⟨_, rfl⟩
+  obtain ⟨B, hB⟩ : ∃ B, B = 100 * lv := ⟨_, rfl⟩
+  obtain ⟨jw, hjw⟩ : ∃ jw, jw = (A + B - 1) / B := ⟨_, rfl⟩
+  obtain ⟨rr, hrr⟩ : ∃ rr, rr = (A + B - 1) % B := ⟨_, rfl⟩
+  have hB0 : 0 < B := by omega
+  have hjwd : B * jw + rr = A + B - 1 := by rw [hjw, hrr]; exact Nat.div_add_mod _ _
+  have hjwr : rr < B := by rw [hrr]; exact Nat.mod_lt _ hB0
+  have hA0 : 0 < A := by omega
+  have hBj1 : A ≤ B * jw := by omega
+  have hBj2 : B * jw < A + B := by omega
+  have hBj : B * jw = 100 * (jw * lv) := by rw [hB]; ring
+  have hjw1 : 1 ≤ jw := by
+    rcases Nat.eq_zero_or_pos jw with h | h
+    · rw [h, Nat.mul_zero] at hBj1; omega
+    · exact h
+  have hjwm : jw < m := by
+    have : jw + 1 ≤ m := by
+      rw [hm, Nat.le_div_iff_mul_le hlv0]
+      have : (jw + 1) * lv = jw * lv + lv := by ring
+      omega
+    omega
+  set w := apV v₀ e lv jw with hw
+  have hwd : w = v₀ + jw * lv := apV_lt_m v₀ e lv jw hjwm
+  have hwE : w ∈ E := (mem_apE v₀ e lv w).mpr ⟨jw, hjwm.le, rfl⟩
+  have hpw : prevE E w = v₀ + (jw - 1) * lv := by
+    rw [hw, hE, apE_prev v₀ e lv hlv0 jw hjw1 hjwm.le, apV_lt_m v₀ e lv _ (by omega)]
+  have hgw : w - prevE E w = lv := by
+    rw [hpw, hwd]
+    have : (jw - 1) * lv + lv = jw * lv := by
+      rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hjw1]
+    omega
+  have hw100 : 5 * η ≤ 100 * w ∧ 100 * w < 100 * lv + 5 * η := by
+    rw [hwd]; omega
+  have hUR : UR b η lv w := by
+    constructor
+    · refine se_Hr_le b η hb _ w ?_
+      have : ((5 * η : ℕ) : ℝ) ≤ ((100 * w : ℕ) : ℝ) := by exact_mod_cast hw100.1
+      push_cast at this; linarith
+    · refine se_lt_Hr_mul b η hb _ w lv ?_
+      have : ((100 * w : ℕ) : ℝ) < ((100 * lv + 5 * η : ℕ) : ℝ) := by exact_mod_cast hw100.2
+      push_cast at this; linarith
+  have hle_prev : ∀ u v, u ∈ E → u < v → u ≤ prevE E v := fun u v hu huv => by
+    unfold prevE; exact le_sup (f := id) (mem_filter.mpr ⟨hu, huv⟩)
+  -- numerics
+  have hm5 : (η : ℝ) * ((5 : ℝ) / 1000) ≤ ((5 * η / 1000 + 1 : ℕ) : ℝ) := by
+    have h1 : 5 * η < 1000 * (5 * η / 1000 + 1) := by omega
+    have h2 : ((5 * η : ℕ) : ℝ) < ((1000 * (5 * η / 1000 + 1) : ℕ) : ℝ) := by exact_mod_cast h1
+    push_cast at h2 ⊢; linarith
+  have hm15 : (η : ℝ) * ((15 : ℝ) / 100) ≤ ((15 * η / 100 + 1 : ℕ) : ℝ) := by
+    have h1 : 15 * η < 100 * (15 * η / 100 + 1) := by omega
+    have h2 : ((15 * η : ℕ) : ℝ) < ((100 * (15 * η / 100 + 1) : ℕ) : ℝ) := by exact_mod_cast h1
+    push_cast at h2 ⊢; linarith
+  have hN : (b ^ lv) ^ 100 = b ^ (lv * 100) := by rw [← pow_mul]
+  have h8L := se_8L b lv hb (by omega)
+  have hJd : Jη b η = b ^ (18 * η / 100) := rfl
+  have hNbz : Nb b lv = (((b ^ lv) ^ 100 : ℕ) : ℤ) := rfl
+  have hρ1 : (1 : ℝ) ≤ (b : ℝ) ^ (((lv : ℕ) : ℝ) / ns) :=
+    Real.one_le_rpow (by exact_mod_cast (by omega : 1 ≤ b)) (by positivity)
+  have hL0 : 0 < b ^ lv := by positivity
+  obtain ⟨_hT1a, _hT1b, hT2, _hT3, _hT4, hT5⟩ := hgood
+  set ξ : ℝ := ((a * k₁ : ℕ) : ℝ) / (b : ℝ) ^ w with hξ
+  have hT5' : ∀ m' : ℕ, 1 ≤ m' → m' ≤ (b ^ lv) ^ 100 →
+      Hr b η ^ (-(5 : ℝ) / 1000) ≤ dist1 ((m' : ℝ) * (((1 : ℕ) : ℝ) * ξ)) := by
+    intro m' h1 h2
+    have := hT5 w hUR (m' : ℤ) (by exact_mod_cast (show m' ≠ 0 by omega))
+      (by rw [hNbz, abs_of_nonneg (by positivity)]; exact_mod_cast h2)
+    convert this using 2
+    rw [hξ]; push_cast; ring
+  -- the generic free count
+  have hcount : ∀ (sc n : ℕ), 0 < sc → ∀ (δ : ℝ), 0 < δ →
+      (∀ m' : ℕ, 1 ≤ m' → m' ≤ (b ^ lv) ^ 100 → δ ≤ dist1 ((m' : ℝ) * ((sc : ℝ) * ξ))) →
+      ((((b ^ lv) ^ 100 : ℕ) : ℝ) / δ ≤ n / ((b ^ lv : ℕ) : ℝ)) →
+      ∀ c : ℝ, ((((range n).image (fun m' : ℕ => ((sc * m' : ℕ) : ℤ))).filter
+        (fun τ : ℤ => Int.fract ((τ : ℝ) * ξ - c) < 1 / ((b ^ lv : ℕ) : ℝ))).card : ℝ)
+        ≤ 3 * (b : ℝ) ^ (((lv : ℕ) : ℝ) / ns)
+          * (((range n).image (fun m' : ℕ => ((sc * m' : ℕ) : ℤ))).card : ℝ) / ((b ^ lv : ℕ) : ℝ) := by
+    intro sc n hsc δ hδ htest hn c
+    refine (se_free sc n ((b ^ lv) ^ 100) (b ^ lv) hL0 hsc ξ δ c hδ htest h8L hn).trans ?_
+    have h0 : (0 : ℝ) ≤ 3 * (((range n).image (fun m' : ℕ => ((sc * m' : ℕ) : ℤ))).card : ℝ)
+        / ((b ^ lv : ℕ) : ℝ) := by positivity
+    calc 3 * (((range n).image (fun m' : ℕ => ((sc * m' : ℕ) : ℤ))).card : ℝ) / ((b ^ lv : ℕ) : ℝ)
+        = 1 * (3 * (((range n).image (fun m' : ℕ => ((sc * m' : ℕ) : ℤ))).card : ℝ)
+          / ((b ^ lv : ℕ) : ℝ)) := by ring
+      _ ≤ (b : ℝ) ^ (((lv : ℕ) : ℝ) / ns) * (3 * (((range n).image
+          (fun m' : ℕ => ((sc * m' : ℕ) : ℤ))).card : ℝ) / ((b ^ lv : ℕ) : ℝ)) :=
+          mul_le_mul_of_nonneg_right hρ1 h0
+      _ = _ := by ring
+  have hδ5 : (0 : ℝ) < Hr b η ^ (-(5 : ℝ) / 1000) := by have := Hr_pos b η hb; positivity
+  have hδ15 : (0 : ℝ) < Hr b η ^ (-(15 : ℝ) / 100) := by have := Hr_pos b η hb; positivity
+  have hneg5 : (-(5 : ℝ) / 1000) = -((5 : ℝ) / 1000) := by ring
+  have hneg15 : (-(15 : ℝ) / 100) = -((15 : ℝ) / 100) := by ring
+  -- the three free kinds of coordinates
+  set Tint : Finset ℤ := (range (b ^ (η / 150))).image (fun m' : ℕ => ((1 * m' : ℕ) : ℤ)) with hTint
+  set Tfree : Finset ℤ := (range (Jη b η)).image (fun m' : ℕ => ((1 * m' : ℕ) : ℤ)) with hTfree
+  set Tbot : Finset ℤ := (range (b ^ (18 * η / 100 - v₀))).image
+    (fun m' : ℕ => ((b ^ v₀ * m' : ℕ) : ℤ)) with hTbot
+  have hcInt := hcount 1 (b ^ (η / 150)) one_pos _ hδ5 hT5' (by
+    rw [hneg5, hN]
+    exact se_hn b η hb _ _ hm5 (lv * 100) lv (η / 150) (by omega))
+  have hcFree := hcount 1 (Jη b η) one_pos _ hδ5 hT5' (by
+    rw [hneg5, hN, hJd]
+    exact se_hn b η hb _ _ hm5 (lv * 100) lv (18 * η / 100) (by omega))
+  have hV0R : V0R b η lv v₀ := by
+    constructor
+    · refine se_Hr_le b η hb _ v₀ ?_
+      have : ((η : ℕ) : ℝ) ≤ ((100 * v₀ : ℕ) : ℝ) := by exact_mod_cast (by omega : η ≤ 100 * v₀)
+      push_cast at this; linarith
+    · refine se_lt_Hr_mul b η hb _ v₀ lv ?_
+      have : ((100 * v₀ : ℕ) : ℝ) < ((100 * lv + η : ℕ) : ℝ) := by
+        exact_mod_cast (by omega : 100 * v₀ < 100 * lv + η)
+      push_cast at this; linarith
+  have hcBot := hcount (b ^ v₀) (b ^ (18 * η / 100 - v₀)) (by positivity) _ hδ15 (by
+    intro m' h1 h2
+    have := hT2 w v₀ hUR hV0R (m' : ℤ) (by exact_mod_cast (show m' ≠ 0 by omega))
+      (by rw [hNbz, abs_of_nonneg (by positivity)]; exact_mod_cast h2)
+    convert this using 2
+    rw [hξ]; push_cast; ring) (by
+    rw [hneg15, hN]
+    exact se_hn b η hb _ _ hm15 (lv * 100) lv (18 * η / 100 - v₀) (by omega))
+  -- the interval coordinate fits in `[0, Δ)`
+  have hΔ : b ^ (η / 150) ≤ ΔH b a K η := by
+    unfold ΔH WH gH
+    rw [Nat.le_div_iff_mul_le (by positivity)]
+    have h1 : 2 * a < b ^ (2 * a) :=
+      lt_of_lt_of_le Nat.lt_two_pow_self (Nat.pow_le_pow_left hb _)
+    have h2 : K < b ^ (Nat.log b K + 1) := Nat.lt_pow_succ_log_self (by omega) K
+    calc b ^ (η / 150) * (2 * a * K)
+        ≤ b ^ (η / 150) * (b ^ (2 * a) * b ^ (Nat.log b K + 1)) :=
+          Nat.mul_le_mul_left _ (Nat.mul_le_mul h1.le h2.le)
+      _ = b ^ (η / 150 + 2 * a + (Nat.log b K + 1)) := by rw [pow_add, pow_add]; ring
+      _ ≤ b ^ (eH b K η - η / 1000) := Nat.pow_le_pow_right (by omega) (by unfold eH; omega)
+  have hΔJ : b ^ (η / 150) ≤ Jη b η := by rw [hJd]; exact Nat.pow_le_pow_right (by omega) (by omega)
+  have hbotJ : ∀ m' : ℕ, m' < b ^ (18 * η / 100 - v₀) → b ^ v₀ * m' < Jη b η := by
+    intro m' hm'
+    rw [hJd, show 18 * η / 100 = v₀ + (18 * η / 100 - v₀) by omega, pow_add]
+    exact Nat.mul_lt_mul_of_pos_left hm' (by positivity)
+  -- the restricted coordinates
+  set εf : ℕ → ℝ := fun v => ((b ^ (prevE E v - s) : ℕ) : ℝ) / (2 * ((b ^ v : ℕ) : ℝ)) with hεf
+  set Tres : Bool → ℕ → Finset ℤ := fun lab v => ((range (Jη b η)).filter (fun τ : ℕ => dist1 ((τ : ℝ) *
+      (((a * (if lab then k₁ else k₂) : ℕ) : ℝ) / (b : ℝ) ^ v)) ≤ εf v)).image
+        (fun τ : ℕ => (τ : ℤ)) with hTres
+  -- facts on a deleted endpoint `v ≠ v₀`
+  have hres : ∀ v ∈ E, v ≠ v₀ → s ≤ prevE E v ∧ prevE E v + lv ≤ v ∧ v < prevE E v + 2 * lv ∧
+      v₀ < v := by
+    intro v hv hv0
+    obtain ⟨j, hj, rfl⟩ := (mem_apE v₀ e lv v).mp hv
+    have hj1 : 1 ≤ j := by
+      rcases Nat.eq_zero_or_pos j with h | h
+      · rw [h, apV_zero v₀ e lv hlv0 hle] at hv0; exact absurd rfl hv0
+      · exact h
+    rw [hE, apE_prev v₀ e lv hlv0 j hj1 hj]
+    have hg := apV_gap v₀ e lv hlv0 j hj1 hj
+    have hb1 := apV_bounds v₀ e lv hlv0 hle (j - 1) (by omega)
+    have hsl : s ≤ lv := Nat.div_le_self _ _
+    refine ⟨by omega, by omega, by omega, by omega⟩
+  have hEb : ∀ v ∈ E, v₀ ≤ v ∧ v ≤ e := by
+    intro v hv
+    obtain ⟨j, hj, rfl⟩ := (mem_apE v₀ e lv v).mp hv
+    exact apV_bounds v₀ e lv hlv0 hle j hj
+  -- the coordinate assignment and the draw sets
+  have hσlt : ∀ p : Bool × ℕ, min (1 + 2 * ((p.2 - v₀) / lv) + (if p.1 then 1 else 0)) K'' < K'' + 1 :=
+    fun p => Nat.lt_succ_of_le (min_le_right _ _)
+  set σ : Bool × ℕ → Fin (K'' + 1) := fun p =>
+    ⟨min (1 + 2 * ((p.2 - v₀) / lv) + (if p.1 then 1 else 0)) K'', hσlt p⟩ with hσ
+  set Tsel : Fin (K'' + 1) → Finset ℤ := fun i =>
+    if (i : ℕ) = 0 then Tint else
+      if (decide (((i : ℕ) - 1) % 2 = 1), apV v₀ e lv (((i : ℕ) - 1) / 2)) ∈ delSet E w then
+        (if apV v₀ e lv (((i : ℕ) - 1) / 2) = v₀ then Tbot
+          else Tres (decide (((i : ℕ) - 1) % 2 = 1)) (apV v₀ e lv (((i : ℕ) - 1) / 2)))
+      else Tfree with hTsel
+  have hdec : ∀ p ∈ delSet E w, Tsel (σ p) = if p.2 = v₀ then Tbot else Tres p.1 p.2 := by
+    intro p hp
+    obtain ⟨lab, v⟩ := p
+    have hvE : v ∈ E := ((mem_delSet E w _).mp hp).1
+    obtain ⟨j, hj, hjv⟩ := (mem_apE v₀ e lv v).mp hvE
+    have hidx : (v - v₀) / lv = j := by rw [← hjv]; exact apV_idx v₀ e lv hlv0 j hj
+    have hσv : ((σ (lab, v) : Fin (K'' + 1)) : ℕ) = 1 + 2 * j + (if lab then 1 else 0) := by
+      show min _ _ = _
+      simp only [hidx]
+      cases lab <;> simp <;> omega
+    have h1 : (1 + 2 * j + (if lab then 1 else 0)) ≠ 0 := by cases lab <;> simp
+    have h2 : decide ((1 + 2 * j + (if lab then 1 else 0) - 1) % 2 = 1) = lab := by
+      cases lab <;> simp <;> omega
+    have h3 : (1 + 2 * j + (if lab then 1 else 0) - 1) / 2 = j := by cases lab <;> simp <;> omega
+    simp only [hTsel, hσv]
+    rw [if_neg h1, h2, h3, hjv, if_pos hp]
+  have hT0 : Tsel 0 = Tint := by simp [hTsel]
+  have hcases : ∀ i, Tsel i = Tint ∨ Tsel i = Tfree ∨ Tsel i = Tbot ∨
+      ∃ lab v, (lab, v) ∈ delSet E w ∧ v ≠ v₀ ∧ Tsel i = Tres lab v := by
+    intro i
+    simp only [hTsel]
+    split_ifs with h0 hd hv
+    · exact Or.inl rfl
+    · exact Or.inr (Or.inr (Or.inl rfl))
+    · exact Or.inr (Or.inr (Or.inr ⟨_, _, hd, hv, rfl⟩))
+    · exact Or.inr (Or.inl rfl)
+  have hVR : ∀ v ∈ E, VR b η K v := by
+    intro v hv
+    obtain ⟨h1, h2⟩ := hEb v hv
+    constructor
+    · refine se_Hr_le b η hb _ v ?_
+      have : ((η : ℕ) : ℝ) ≤ ((100 * v : ℕ) : ℝ) := by exact_mod_cast (by omega : η ≤ 100 * v)
+      push_cast at this; linarith
+    · have hb0 : (0 : ℝ) ≤ b := by positivity
+      have e1 : (b : ℝ) ^ v ≤ (b : ℝ) ^ (Nat.log b K) * (b : ℝ) ^ (η / 100) := by
+        rw [← pow_add]; exact se_pow_le b hb (by omega)
+      have e2 : (b : ℝ) ^ (Nat.log b K) ≤ K := by
+        exact_mod_cast Nat.pow_log_le_self b (by omega : K ≠ 0)
+      have e3 : (b : ℝ) ^ (η / 100) ≤ Hr b η ^ ((1 : ℝ) / 100) := by
+        refine se_le_Hr b η hb _ _ ?_
+        have := (Nat.cast_div_le (m := η) (n := 100) (α := ℝ))
+        push_cast at this ⊢; linarith
+      refine e1.trans ?_
+      exact mul_le_mul e2 e3 (by positivity) (by positivity)
+  have hJ0 : 0 < Jη b η := by rw [hJd]; positivity
+  have hεf0 : ∀ v, 0 < εf v := fun v => by simp only [hεf]; positivity
+  have hne : ∀ i, (Tsel i).Nonempty := by
+    intro i
+    rcases hcases i with h | h | h | ⟨lab, v, _, _, h⟩ <;> rw [h]
+    · exact (nonempty_range_iff.mpr (by positivity)).image _
+    · exact (nonempty_range_iff.mpr (by omega)).image _
+    · exact (nonempty_range_iff.mpr (by positivity)).image _
+    · refine ⟨0, mem_image.mpr ⟨0, mem_filter.mpr ⟨mem_range.mpr hJ0, ?_⟩, rfl⟩⟩
+      simp only [Nat.cast_zero, zero_mul]
+      unfold dist1; simp only [round_zero, Int.cast_zero, sub_zero, abs_zero]
+      exact (hεf0 v).le
+  have hbd : ∀ i, ∀ τ ∈ Tsel i, |τ| ≤ ((Jη b η : ℕ) : ℤ) := by
+    intro i τ hτ
+    rcases hcases i with h | h | h | ⟨lab, v, _, _, h⟩ <;> rw [h] at hτ <;>
+      obtain ⟨m', hm', rfl⟩ := mem_image.mp hτ
+    · rw [mem_range] at hm'
+      rw [abs_of_nonneg (by positivity)]; exact_mod_cast (by omega : 1 * m' ≤ Jη b η)
+    · rw [mem_range] at hm'
+      rw [abs_of_nonneg (by positivity)]; exact_mod_cast (by omega : 1 * m' ≤ Jη b η)
+    · rw [mem_range] at hm'
+      rw [abs_of_nonneg (by positivity)]; exact_mod_cast (hbotJ m' hm').le
+    · rw [mem_filter, mem_range] at hm'
+      rw [abs_of_nonneg (by positivity)]; exact_mod_cast hm'.1.le
+  have hpow : ∀ x : ℕ, (((b ^ x : ℕ) : ℝ)) = (b : ℝ) ^ x := fun x => by push_cast; rfl
+  refine ⟨E, w, hwE, (mem_apE v₀ e lv v₀).mpr ⟨0, Nat.zero_le _, apV_zero v₀ e lv hlv0 hle⟩, hEb,
+    apE_sup v₀ e lv hlv0 hle, (apE_card v₀ e lv).trans (by omega), by rw [hgw], by rw [hgw]; omega,
+    hUR, ?_, σ, fun _ => Tsel, fun _ i _ => ((Tsel i).card : ℝ)⁻¹, fun _ _ _ => inv_nonneg.mpr (Nat.cast_nonneg _),
+    ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hgw]
+    calc 3 ≤ 2 ^ 5 := by norm_num
+      _ ≤ b ^ 5 := Nat.pow_le_pow_left hb 5
+      _ ≤ b ^ lv := Nat.pow_le_pow_right (by omega) hlv5
+  · intro t i
+    have hc : (Tsel i).card ≠ 0 := (Finset.card_pos.mpr (hne i)).ne'
+    simp only [sum_const, nsmul_eq_mul]
+    exact mul_inv_cancel₀ (by exact_mod_cast hc)
+  · intro t i τ hτ; exact hbd i τ hτ
+  · intro t τ hτ
+    simp only [hT0] at hτ
+    obtain ⟨m', hm', rfl⟩ := mem_image.mp hτ
+    rw [mem_range] at hm'
+    refine ⟨by positivity, ?_⟩
+    exact_mod_cast (by omega : 1 * m' < ΔH b a K η)
+  · intro t p hp hpv τ hτ
+    simp only [hdec p hp, if_pos hpv] at hτ
+    obtain ⟨m', _, rfl⟩ := mem_image.mp hτ
+    exact ⟨(m' : ℤ), by push_cast; ring⟩
+  · intro t p hp hpv τ hτ
+    simp only [hdec p hp, if_neg hpv] at hτ
+    obtain ⟨n, hn, rfl⟩ := mem_image.mp hτ
+    rw [mem_filter] at hn
+    have hpE : p.2 ∈ E := ((mem_delSet E w p).mp hp).1
+    obtain ⟨hsP, hg1, hg2, _⟩ := hres p.2 hpE hpv
+    have hnum := se_restr_num b hb η lv (prevE E p.2) p.2 s (Nat.div_le_self _ _) hg1 hg2
+      (by omega) (by omega)
+    refine dist1_restr (a * (if p.1 then k₁ else k₂)) (b ^ p.2) (by positivity) (n : ℤ) (εf p.2)
+      (b ^ (prevE E p.2 - s)) ?_ hnum.2.2.2.1
+    have := hn.2
+    convert this using 2
+    push_cast; ring
+  · intro t i
+    refine ⟨hne i, fun τ _ => rfl, ?_⟩
+    simp only [hgw]
+    rcases hcases i with h | h | h | ⟨lab, v, hd, hv, h⟩ <;> simp only [h]
+    · exact Or.inl hcInt
+    · exact Or.inl hcFree
+    · exact Or.inl hcBot
+    · right
+      have hvE : v ∈ E := ((mem_delSet E w _).mp hd).1
+      obtain ⟨hsP, hg1, hg2, _⟩ := hres v hvE hv
+      have hnum := se_restr_num b hb η lv (prevE E v) v s (Nat.div_le_self _ _) hg1 hg2
+        (by omega) (by omega)
+      refine ⟨lab, v, εf v, rfl, hVR v hvE, hnum.1, hnum.2.1, hnum.2.2.1, ?_, ?_,
+        hnum.2.2.2.2.1, hnum.2.2.2.2.2⟩
+      · intro hl
+        have hne' : (lab, v) ≠ (true, w) := ((mem_delSet E w _).mp hd).2
+        have hvw : v ≠ w := by intro h'; apply hne'; rw [hl, h']
+        refine ⟨hvw, ?_⟩
+        rcases Nat.lt_or_ge w v with h' | h'
+        · exact Or.inl h'
+        · right
+          have hvw' : v < w := lt_of_le_of_ne h' hvw
+          have := hle_prev v w hvE hvw'
+          rw [← pow_add]; exact se_pow_le b hb (by omega)
+      · intro _ hwv
+        exact se_restr_lab b hb (prevE E v) v s w lv ns hsP (hle_prev w v hwE hwv) rfl
 
 /-- SUB-LEMMA `schedule_counts` (PROVED from `schedule_explicit`, `restricted_tests`, `PL.restricted_lower`, `PL.restricted_arc_count`): the PR's schedule exists with uniform draw laws on
 nonempty draw sets, the deletion restrictions, and the ONE-DRAW arc count: for every coordinate,

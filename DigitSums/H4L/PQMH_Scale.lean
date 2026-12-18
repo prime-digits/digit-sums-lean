@@ -214,6 +214,7 @@ theorem scale_bound (pc : PCtx) (hd : pc.P.natDegree = 2) (hb : 2 ≤ pc.b) (hK 
     refine Finset.sum_congr rfl fun k1 hk1 => Finset.sum_congr rfl fun k2 hk2 =>
       Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun M _ => ?_
     rw [link pc hK _ _ _ uu nn m l r k1 k2 M x hk1 hk2]
+    rfl
   -- the core bound
   obtain ⟨i0, hcore⟩ := core pc hd hK hG1 hR1 hdco s hs l n v i ω hω m Hf N0 hN0 ε hε0 hε
   set hh := s.band i0 with hhh
@@ -238,10 +239,10 @@ theorem scale_bound (pc : PCtx) (hd : pc.P.natDegree = 2) (hb : 2 ≤ pc.b) (hK 
       _ = e / 64 := by ring
   have hσe : σ ≤ e / 64 := by
     have h1 : ((pc.H : ℝ) + 5) * pc.pr.χ ≤ (2 : ℝ) ^ (Hm + 1) * (((Hm : ℝ) + 5) * pc.pr.χ) := by
-      have : (1 : ℝ) ≤ (2 : ℝ) ^ (Hm + 1) := one_le_pow₀ (by norm_num)
-      have : ((pc.H : ℝ) + 5) * pc.pr.χ ≤ ((Hm : ℝ) + 5) * pc.pr.χ :=
+      have h2p : (1 : ℝ) ≤ (2 : ℝ) ^ (Hm + 1) := one_le_pow₀ (by norm_num)
+      have hHχ : ((pc.H : ℝ) + 5) * pc.pr.χ ≤ ((Hm : ℝ) + 5) * pc.pr.χ :=
         mul_le_mul_of_nonneg_right (by linarith) hχ.le
-      nlinarith [hχ.le]
+      exact hHχ.trans (le_mul_of_one_le_left (by positivity) h2p)
     have h2 : (2 : ℝ) ^ (Hm + 1) * (((Hm : ℝ) + 5) * pc.pr.χ) ≤ 1 / 64 := by nlinarith
     calc σ = ((pc.H : ℝ) + 5) * pc.pr.χ * e := rfl
       _ ≤ 1 / 64 * e := mul_le_mul_of_nonneg_right (h1.trans h2) he0
@@ -255,8 +256,10 @@ theorem scale_bound (pc : PCtx) (hd : pc.P.natDegree = 2) (hb : 2 ≤ pc.b) (hK 
     refine h1.trans ?_
     have h2 : (10 : ℝ) ^ (K + 1) ≤ A0 := pow_le_pow_right₀ (by norm_num) (by omega)
     have h3 : pc.base.Xr ^ ((K : ℝ) * σ) ≤ X ^ (e / 64) := hrp _ _ hKσ
-    exact mul_le_mul h2 h3 (by positivity) (by positivity)
-  have hCn0 : 0 ≤ Cn pc hh := by unfold Cn; positivity
+    exact mul_le_mul h2 h3 (Real.rpow_nonneg (hbX ▸ hX0.le) _) (by positivity)
+  have hCn0 : 0 ≤ Cn pc hh := by
+    unfold Cn
+    exact mul_nonneg (by positivity) (Finset.prod_nonneg fun _ _ => Nat.cast_nonneg _)
   have hS : ∑ α : Mon pc hh, 1 / (pc.base.dco hh α.1 * (N0 : ℝ)) ≤
       ((2 : ℝ) ^ (Hm + 1)) * X ^ (e / 64) / N0 := by
     have hN0p : (0 : ℝ) < N0 := by exact_mod_cast hN0
