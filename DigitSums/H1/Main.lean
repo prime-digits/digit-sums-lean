@@ -74,6 +74,51 @@ import DigitSums.H1.LogFreeFactor
 import DigitSums.H1.PrimeTransfer
 import DigitSums.H1.MsumTrivial
 import DigitSums.H1.PeriodCount
+import DigitSums.H1.TernaryFromQ2
+import DigitSums.H1.Q2Statement
+import DigitSums.H1.Q2Bridge
+import DigitSums.H1.Q2Frequencies
+import DigitSums.H1.FourDivLcm
+import DigitSums.H1.FourDivZero
+import DigitSums.H1.FourDivStruct
+import DigitSums.H1.FourDivNoZero
+import DigitSums.H1.FourDivisor
+import DigitSums.H1.Q2SmallDen
+import DigitSums.H1.Q2SmallMass
+import DigitSums.H1.Q2Diagonal
+import DigitSums.H1.Q2Cutoff
+import DigitSums.H1.RedMDefs
+import DigitSums.H1.RedMParseval
+import DigitSums.H1.RedMZeroMode
+import DigitSums.H1.RedMComplete
+import DigitSums.H1.RedMDispersion
+import DigitSums.H1.RedMSmallCond
+import DigitSums.H1.RedMB4
+import DigitSums.H1.TypeIMass
+import DigitSums.H1.TypeIProdMeasure
+import DigitSums.H1.TypeIRestriction
+import DigitSums.H1.TypeIWalsh
+import DigitSums.H1.Q2Poisson
+import DigitSums.H1.Q2Assembly
+import DigitSums.H1.RedMDivSum
+import DigitSums.H1.RedMSqDiscard
+import DigitSums.H1.RedMPerronSep
+import DigitSums.H1.RedMCauchyY
+import DigitSums.H1.RedMCutoffDecay
+import DigitSums.H1.RedMTrivialG
+import DigitSums.H1.RedMZeroLift
+import DigitSums.H1.TypeIBoxCube
+import DigitSums.H1.TypeIBoxNorm
+import DigitSums.H1.TypeIECCarry
+import DigitSums.H1.TypeIECSites
+import DigitSums.H1.TypeIECLanes
+import DigitSums.H1.TypeIECChain
+import DigitSums.H1.TypeIECPhase
+import DigitSums.H1.TypeIECVertex
+import DigitSums.H1.TypeIECComp
+import DigitSums.H1.TypeIECCond
+import DigitSums.H1.TypeIECCube
+import DigitSums.H1.TypeIEC
 
 /-!
 # H1 assembly and audit (run Q8148)
@@ -166,6 +211,27 @@ namespace DigitSums.H1
 #check @prime_transfer
 #check @msum_trivial
 #check @period_count
+#check @ternary_of_core
+#check @d3_bound
+#check @sumsq_split
+#check @large_total
+#check @small_total
+#check @core_of_Q2
+#check @ternary_of_Q2
+#check @Q2Statement
+#check @Q2Prop_of_statement
+#check @ternary_of_Q2Statement
+#check @q2_freq_expand
+#check @cFreq_bound
+#check @pair_coeff_le
+#check @lcm_sum_subpower
+#check @lcm_strip_subpower
+#check @zero_case_card
+#check @q4_dvd
+#check @denom_count
+#check @nz_total
+#check @four_divisor_split
+#check @four_divisor_count
 
 /-- Spec 2 (`typeII`) CLOSED. -/
 theorem typeII_closed : Spec.typeIIStatement := typeII_proved
@@ -198,6 +264,27 @@ theorem muLambdaHalf_closed : Spec.muLambdaHalfStatement := muLambdaHalf_proved
 #print axioms holder_two
 #print axioms gcd_sum_dyadic
 #print axioms gcd_mul_le
+#print axioms ternary_of_core
+#print axioms d3_bound
+#print axioms sumsq_split
+#print axioms large_total
+#print axioms small_total
+#print axioms core_of_Q2
+#print axioms ternary_of_Q2
+#print axioms Q2Statement
+#print axioms Q2Prop_of_statement
+#print axioms ternary_of_Q2Statement
+#print axioms q2_freq_expand
+#print axioms cFreq_bound
+#print axioms pair_coeff_le
+#print axioms lcm_sum_subpower
+#print axioms lcm_strip_subpower
+#print axioms zero_case_card
+#print axioms q4_dvd
+#print axioms denom_count
+#print axioms nz_total
+#print axioms four_divisor_split
+#print axioms four_divisor_count
 #print axioms step4_bound
 #print axioms fejer_majorant
 #print axioms sawtooth_fourth
@@ -254,6 +341,42 @@ theorem muLambdaHalf_closed : Spec.muLambdaHalfStatement := muLambdaHalf_proved
 #print axioms period_count
 #print axioms typeII_closed
 #print axioms muLambdaHalf_closed
+
+#print axioms q2_small_den
+#print axioms q2_small_den_scaled
+#print axioms mFreq_norm_le
+#print axioms pairMass_bounds
+#print axioms q2_diagonal
+#print axioms q2_diagonal_scaled
+#print axioms cutoff_sum_bound
+#print axioms q2_cutoff
+#print axioms RedM.modeSum_mean_square
+#print axioms RedM.mean_square_partial
+#print axioms RedM.incomplete_kloosterman
+#print axioms RedM.crt_rep
+#print axioms RedM.four_lift_phase
+#print axioms RedM.small_conductor_hits
+#print axioms RedM.b4_nonzero
+#print axioms TypeI.lem_mass
+#print axioms TypeI.Ep_dist_le
+#print axioms TypeI.lem_restriction
+#print axioms TypeI.lem_walsh
+#print axioms TypeI.lem_walsh_exists
+#print axioms pCoeff_decay
+#print axioms q2_poisson
+#print axioms pCoeff_expansion
+#print axioms pCoeff_s_deriv_bound
+#print axioms q2_offdiag_count
+#print axioms q2_offdiag_scaled
+#print axioms mem_fourSet_of_dnint
+#print axioms RedM.pair_gcd_sum
+#print axioms RedM.sqBad_discard
+#print axioms RedM.perron_sep
+#print axioms RedM.cauchy_y
+#print axioms RedM.cutoff_prod_decay
+#print axioms RedM.cauchyG_large_gcd
+#print axioms RedM.zero_lift_mean_square
+#print axioms TypeI.lem_EC
 
 #print axioms Spec.typeI
 #print axioms Spec.typeII
