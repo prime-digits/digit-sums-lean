@@ -43,7 +43,6 @@ import DigitSums.H4P.HL.UR.H4P_UrDualElim
 #print axioms H4P.HL.UR.reduction_of_section3L2
 #print axioms H4P.HL.UR.ur_uniform_of_coreDualCorr
 #print axioms H4P.HL.UR.prime_tuples_of_coreDualCorr_and_KKL26
-#print axioms B7SmoothModuliWire.spec3_frozen_false_liouville
 #print axioms B7LowHeight.lowHeight_mass
 #print axioms B7LowHeight.hyp_lowHeight_sumOfDigits
 #print axioms B7LowHeight.spec6_of_weil

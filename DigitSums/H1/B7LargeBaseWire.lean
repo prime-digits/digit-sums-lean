@@ -686,7 +686,7 @@ theorem isModRDigitFn_dft_l1_le {b r L : ℕ} (hr : 2 ≤ r) (hrb : r < b)
     intro n hn
     let x_n : Fin L → Fin r := fun j => ⟨digitAt b (j : ℕ) n % r, Nat.mod_lt _ hrpos⟩
     have hFn_eq : F n = Ψ x_n := by
-      refine hF.2 n (repr x_n) hn (hrepr_lt x_n) fun j hj => ?_
+      refine hF.2.1 n (repr x_n) hn (hrepr_lt x_n) fun j hj => ?_
       rw [hrepr_digit x_n ⟨j, hj⟩]
       dsimp only [x_n]
       exact (Nat.mod_eq_of_lt (Nat.mod_lt _ hrpos)).symm
@@ -1848,154 +1848,8 @@ theorem spec7_zero_freq_of_bv
     exact h1.trans (norm_le_maxAPMod (deltaAP (stdWeightVal f) (fun _ => (1 : ℂ))) hy ha)
   exact (Finset.sum_le_sum hle).trans (hBound N hN)
 
-/-- **Rule 25 Unconditional Disproof of Frozen Spec 7 (`Spec_cor_large_base_full_b`)**:
-Because frozen `isModRDigitFn b r L F` only bounds `F n` on `n < b^L`, while
-`L = ⌈log N / log b⌉` gives `b^L = N` whenever `N = b^k`, the value `F (b^k)` is
-completely unconstrained! Setting `F n = if n < b^L then 0 else M` for `f = .liouville`
-makes `maxAPMod (b^k) q (deltaAP (stdWeightVal .liouville) F) ≥ (1/2) * M → ∞` at any
-prime `q ∤ b * r` with `3 ≤ q ≤ (b^k)^θ`, **unconditionally disproving** frozen
-`Spec_cor_large_base_full_b` with zero hypotheses. -/
-theorem spec7_frozen_false_liouville
-    (r b : ℕ) (hr : 2 ≤ r) (hb : 2 * r < b)
-    (θ ε δ_star A₀ : ℝ)
-    (hθ : 1 / 3 < θ ∧ θ < 4 / 9)
-    (hε : 0 < ε ∧ ε < min (4 / 9 - θ) (1 / 10))
-    (hδ : 0 < δ_star ∧ δ_star ≤ 1 / 20)
-    (hcond1 : 2 * Real.log ((r : ℝ) * (5 + Real.log (b : ℝ))) / Real.log (b : ℝ) < 1 / 20)
-    (hcond2 : ((1 / 2) * Real.log (r : ℝ) + Real.log (Mp b 1)) / Real.log (b : ℝ) < (1 / 2) * δ_star)
-    (hA₀ : 0 < A₀) :
-    ¬ Spec_cor_large_base_full_b stdWeightVal .liouville r b hr hb θ ε δ_star A₀
-        hθ hε hδ hcond1 hcond2 hA₀ := by
-  intro hSpec
-  rcases hSpec with ⟨C, hC, hBound⟩
-  rcases Nat.exists_infinite_primes (b * r + 3) with ⟨q, hq_ge, hq_prime⟩
-  have hq3 : 3 ≤ q := by omega
-  have hq_cop_br : Nat.Coprime q (b * r) := by
-    rw [hq_prime.coprime_iff_not_dvd]
-    intro hdvd
-    have hbr_pos : 0 < b * r := by nlinarith
-    have := Nat.le_of_dvd hbr_pos hdvd
-    omega
-  have hq_cop_W : Nat.Coprime q (rad (b * r)) := by
-    rw [hq_prime.coprime_iff_not_dvd]
-    intro hdvd
-    unfold rad at hdvd
-    have hdvd_prod : ∀ s : Finset ℕ, q ∣ ∏ p ∈ s, p → ∃ p ∈ s, q ∣ p := by
-      intro s
-      induction s using Finset.induction_on with
-      | empty => intro h; simp at h; omega
-      | @insert a s ha ih =>
-        intro h
-        rw [Finset.prod_insert ha] at h
-        rcases hq_prime.dvd_mul.mp h with hqa | hqs
-        · exact ⟨a, Finset.mem_insert_self a s, hqa⟩
-        · rcases ih hqs with ⟨p, hp, hqp⟩
-          exact ⟨p, Finset.mem_insert_of_mem hp, hqp⟩
-    rcases hdvd_prod _ hdvd with ⟨p, hp, hqp⟩
-    have hp_prime := Nat.prime_of_mem_primeFactors hp
-    have hp_dvd := Nat.dvd_of_mem_primeFactors hp
-    have hpeq : q = p := (Nat.prime_dvd_prime_iff_eq hq_prime hp_prime).mp hqp
-    subst hpeq
-    exact (hq_prime.coprime_iff_not_dvd.mp hq_cop_br) hp_dvd
-  have hb2 : 2 ≤ b := by omega
-  have hb_gt1 : (1 : ℝ) < (b : ℝ) := by exact_mod_cast (by omega : 1 < b)
-  have hlogb_pos : 0 < Real.log (b : ℝ) := Real.log_pos hb_gt1
-  set k : ℕ := max 1 (Nat.ceil (Real.log (q : ℝ) / (θ * Real.log (b : ℝ))))
-  have hk1 : 1 ≤ k := le_max_left _ _
-  set N : ℕ := b ^ k
-  have hN2 : 2 ≤ N := le_trans hb2 (Nat.le_self_pow (by omega) b)
-  have hL_eq : Nat.ceil (Real.log (N : ℝ) / Real.log (b : ℝ)) = k := by
-    have hlogN : Real.log (N : ℝ) / Real.log (b : ℝ) = (k : ℝ) := by
-      dsimp only [N]; rw [Nat.cast_pow, Real.log_pow, mul_div_cancel_right₀ _ hlogb_pos.ne']
-    rw [hlogN, Nat.ceil_natCast]
-  have hq_le_Nθ : q ≤ Nat.floor ((N : ℝ) ^ θ) := by
-    rw [Nat.le_floor_iff (Real.rpow_nonneg (Nat.cast_nonneg N) θ)]
-    have hk_ge : Real.log (q : ℝ) / (θ * Real.log (b : ℝ)) ≤ (k : ℝ) :=
-      le_trans (Nat.le_ceil _) (by exact_mod_cast le_max_right 1 _)
-    have hlog_le : Real.log (q : ℝ) ≤ (k : ℝ) * (θ * Real.log (b : ℝ)) :=
-      (div_le_iff₀ (mul_pos (by linarith) hlogb_pos)).mp hk_ge
-    have hq_pos : (0 : ℝ) < (q : ℝ) := by positivity
-    have hN_pos : (0 : ℝ) < (N : ℝ) := by positivity
-    rw [Real.rpow_def_of_pos hN_pos]
-    have hlogN : Real.log (N : ℝ) = (k : ℝ) * Real.log (b : ℝ) := by
-      dsimp only [N]; rw [Nat.cast_pow, Real.log_pow]
-    rw [hlogN]
-    calc (q : ℝ) = Real.exp (Real.log (q : ℝ)) := (Real.exp_log hq_pos).symm
-      _ ≤ Real.exp ((k : ℝ) * Real.log (b : ℝ) * θ) := Real.exp_le_exp.mpr (by linarith)
-  set RHS : ℝ := C * (N : ℝ) * (Real.log (N : ℝ)) ^ (-A₀)
-  set M : ℝ := 2 * (max 0 RHS + 1)
-  have hM_pos : 0 < M := by positivity
-  let F : ℕ → ℂ := fun n => if n < b ^ k then 0 else (M : ℂ)
-  have hF_modR : isModRDigitFn b r k F := by
-    refine ⟨fun n hn => ?_, fun m n hm hn _ => ?_⟩
-    · dsimp only [F]; rw [if_pos hn]; simp
-    · dsimp only [F]; rw [if_pos hm, if_pos hn]
-  have hB := hBound N hN2
-  dsimp only at hB
-  rw [hL_eq] at hB
-  have hB_F := hB F hF_modR
-  have hq_mem : q ∈ (Finset.Icc 1 (Nat.floor ((N : ℝ) ^ θ))).filter
-      (fun q => Nat.Coprime q (rad (b * r))) :=
-    Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, hq_le_Nθ⟩, hq_cop_W⟩
-  have hq_le_sum : maxAPMod N q (deltaAP (stdWeightVal .liouville) F) ≤ RHS := by
-    refine le_trans ?_ hB_F
-    exact Finset.single_le_sum (fun x _ => maxAPMod_nonneg N x _) hq_mem
-  have hN_cop_q : Nat.Coprime N q := by
-    dsimp only [N]
-    exact (Nat.Coprime.coprime_mul_right_right hq_cop_br).symm.pow_left k
-  set a := N % q
-  have ha_mem : a ∈ (Finset.range q).filter (fun x => Nat.Coprime x q) := by
-    refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.mod_lt N (by omega)), ?_⟩
-    exact (Nat.gcd_rec q N).symm.trans hN_cop_q.symm
-  have hy_mem : N ∈ Finset.Icc 1 N := Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩
-  have hnorm_le : ‖deltaAP (stdWeightVal .liouville) F N q a‖ ≤
-      maxAPMod N q (deltaAP (stdWeightVal .liouville) F) :=
-    norm_le_maxAPMod (deltaAP (stdWeightVal .liouville) F) hy_mem ha_mem
-  have hsum1 : ∑ m ∈ (Finset.Icc 1 N).filter (fun m => m % q = a % q),
-      (stdWeightVal .liouville m : ℂ) * F m = (stdWeightVal .liouville N : ℂ) * (M : ℂ) := by
-    rw [Finset.sum_eq_single N]
-    · dsimp only [F, N]; rw [if_neg (lt_irrefl _)]
-    · intro m hm hne
-      have hmle : m ≤ N := (Finset.mem_Icc.mp (Finset.mem_filter.mp hm).1).2
-      have hmlt : m < b ^ k := lt_of_le_of_ne hmle hne
-      dsimp only [F]; rw [if_pos hmlt, mul_zero]
-    · intro hnot
-      exfalso; apply hnot
-      exact Finset.mem_filter.mpr ⟨hy_mem, by dsimp only [a]; rw [Nat.mod_mod]⟩
-  have hsum2 : ∑ m ∈ (Finset.Icc 1 N).filter (fun m => Nat.Coprime m q),
-      (stdWeightVal .liouville m : ℂ) * F m = (stdWeightVal .liouville N : ℂ) * (M : ℂ) := by
-    rw [Finset.sum_eq_single N]
-    · dsimp only [F, N]; rw [if_neg (lt_irrefl _)]
-    · intro m hm hne
-      have hmle : m ≤ N := (Finset.mem_Icc.mp (Finset.mem_filter.mp hm).1).2
-      have hmlt : m < b ^ k := lt_of_le_of_ne hmle hne
-      dsimp only [F]; rw [if_pos hmlt, mul_zero]
-    · intro hnot
-      exfalso; apply hnot
-      exact Finset.mem_filter.mpr ⟨hy_mem, hN_cop_q⟩
-  have hdelta_eq : deltaAP (stdWeightVal .liouville) F N q a =
-      (1 - ((Nat.totient q : ℂ)⁻¹)) * ((stdWeightVal .liouville N : ℂ) * (M : ℂ)) := by
-    unfold deltaAP; rw [hsum1, hsum2]; ring
-  have hliouv_norm : ‖(stdWeightVal .liouville N : ℂ)‖ = 1 := by
-    rw [Complex.norm_real, Real.norm_eq_abs]
-    simp [stdWeightVal]
-  have hphi_ge2 : (2 : ℝ) ≤ (Nat.totient q : ℝ) := by
-    rw [Nat.totient_prime hq_prime]; exact_mod_cast (by omega : 2 ≤ q - 1)
-  have hfac_ge : (1 / 2 : ℝ) ≤ ‖(1 : ℂ) - ((Nat.totient q : ℂ)⁻¹)‖ := by
-    have hreal : (1 : ℂ) - ((Nat.totient q : ℂ)⁻¹) = (((1 : ℝ) - ((Nat.totient q : ℝ)⁻¹) : ℝ) : ℂ) := by
-      push_cast; ring
-    rw [hreal, Complex.norm_real, Real.norm_eq_abs]
-    have hinv_le : ((Nat.totient q : ℝ)⁻¹) ≤ 1 / 2 := by
-      rw [inv_le_comm₀ (by linarith) (by norm_num)]; linarith
-    have hpos : 0 ≤ 1 - ((Nat.totient q : ℝ)⁻¹) := by linarith
-    rw [abs_of_nonneg hpos]; linarith
-  have hnorm_ge : M / 2 ≤ ‖deltaAP (stdWeightVal .liouville) F N q a‖ := by
-    rw [hdelta_eq, norm_mul, norm_mul, hliouv_norm, one_mul, Complex.norm_real,
-      Real.norm_eq_abs, abs_of_pos hM_pos]
-    nlinarith
-  have hcontra : RHS < M / 2 := by
-    dsimp only [M]; linarith [le_max_right (0 : ℝ) RHS]
-  linarith
+/- `spec7_frozen_false_liouville` (the old Spec 7 was false at `n = b^L`) was removed on 19 Dec by Duet E:
+the frozen `isModRDigitFn` now requires `F n = 0` for `n ≥ b^L` (R10786 repair), so it no longer applies. -/
 
 /-- **Repaired Spec 7 (`cor:large-base-full`(b))**:
 Identical to frozen `Spec_cor_large_base_full_b`, except `isModRDigitFn` is supplemented by
@@ -2196,5 +2050,4 @@ end B7LargeBaseWire
 #print axioms B7LargeBaseWire.spec2_of_weil_and_low_height
 #print axioms B7LargeBaseWire.spec7_high_freq_of_weil
 #print axioms B7LargeBaseWire.spec7_zero_freq_of_bv
-#print axioms B7LargeBaseWire.spec7_frozen_false_liouville
 #print axioms B7LargeBaseWire.spec7_repaired_of_weil_bv_and_low_height

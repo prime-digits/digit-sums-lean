@@ -1,17 +1,41 @@
 import Mathlib
 
 /-!
-# Frozen Specification File: Paper 1, Theorem 1.1(b7), Corollary `cor:small-base-smooth-middle`,
-and Corollary `cor:large-base-full`
+# FROZEN 19 Dec 2026 (Duet E): Q11760 proposal with the R10786 repair
 
-Frozen Lean 4 statements transcribed verbatim from `Paper1-v3.6.tex` (17 Dec 2026):
-1. `Spec_cor_small_base_smooth_middle_a_middle` (`cor:small-base-smooth-middle`(a), middle-block `F_J`)
-2. `Spec_cor_small_base_smooth_middle_a_thue_morse` (`cor:small-base-smooth-middle`(a), `F_{M,r_0}`)
-3. `Spec_cor_small_base_smooth_middle_b` (`cor:small-base-smooth-middle`(b), smooth-moduli polynomial cells)
-4. `Spec_cor_small_base_smooth_middle_c` (`cor:small-base-smooth-middle`(c), smooth-moduli digit-sum twists)
-5. `Spec_thm_smooth_moduli_level` (`thm:smooth-moduli-level`, Theorem 1.1(b7))
-6. `Spec_cor_large_base_full_a` (`cor:large-base-full`(a), large-base full sum of digits)
-7. `Spec_cor_large_base_full_b` (`cor:large-base-full`(b), large-base full mod-`r` digit functions)
+Source: `app-lean-1219/SpecB7LargeBase_FROZEN_PROPOSAL.lean` (duetE/mailbox 1ecaca10), with one change
+ruled by the moderator on PR #56 (comment 7875719627, blind reading R10786): `isModRDigitFn` also
+requires `F n = 0` for `n ≥ b^L` (as `PolyDigitCell.val` and `SpecB1B5.inPolyCell`), because the
+proposal's Spec 7 is false at `n = b^L` for `f = liouville` without it. Specs 3 and 5 are not used
+for any count. Nothing else changed.
+-/
+
+
+/-!
+# Proposed Frozen Specification File: Paper 1, Theorem 1.1(b7),
+Corollary `cor:small-base-smooth-middle`, and Corollary `cor:large-base-full`
+
+Audit proposal from Task Q11760 (`P1-LEAN-SPEC-AUDIT-B7`) for Duet A to freeze in
+`DigitSums/H1/SpecB7LargeBase.lean`.
+
+## Exact Diff vs. Prior Frozen `SpecB7LargeBase.lean` (Q11088)
+1. Added `evalDigitPoly b L Q n := MvPolynomial.eval (fun j : Fin L => (digitAt b j.val n : ℤ)) Q`,
+   matching `DigitSums.H1.B1B5.SpecB1B5.evalDigitPoly` verbatim.
+2. Replaced the phantom-`(r, d)`, boundary-unconstrained `structure PolyDigitCell (b r d L : ℕ)`
+   with the faithful Paper 1 polynomial digit cell structure:
+   - fields `t : ℕ`, `Q : MvPolynomial (Fin L) ℤ`, `Qs : Fin t → MvPolynomial (Fin L) ℤ`,
+     `vs : Fin t → ℤ`, `deg_Q : Q.totalDegree ≤ d`, `deg_Qs : ∀ j : Fin t, (Qs j).totalDegree ≤ d`,
+   - evaluation `PolyDigitCell.val` on `[0, b^L)` matching `SpecB1B5.inPolyCell` / `polyCellTest`
+     verbatim (`0` outside `[0, b^L)`, hence globally `1`-bounded on all `n : ℕ`),
+   - helper lemma `PolyDigitCell.norm_val_le_one : ∀ n, ‖cell.val n‖ ≤ 1`.
+3. `Spec_cor_small_base_smooth_middle_b` (Spec 3) and `Spec_thm_smooth_moduli_level` (Spec 5)
+   keep the **exact same signatures and quantifiers** as before, now ranging over the faithful
+   `PolyDigitCell`. (Proven in `SpecB7AuditProofs.lean` to be equivalent both to `t = 0` pure
+   phases with the exact same constant `C`, and to the `b^L`-periodic boundary convention.)
+4. Specs 1, 2, 4, 6, 7 are preserved verbatim. (Note: `B7LargeBaseWire.spec7_frozen_false_liouville`
+   independently disproved Spec 7 at the single boundary point `n = b^L` because `isModRDigitFn`
+   only bounds `n < b^L`; if Duet A bundles a Spec 7 repair, change `∀ n < b ^ L, ‖F n‖ ≤ 1` in
+   `isModRDigitFn` to `(∀ n < b ^ L, ‖F n‖ ≤ 1) ∧ (∀ n, b ^ L ≤ n → F n = 0)` or `∀ n, ‖F n‖ ≤ 1`.)
 
 Zero `sorry`, zero `axiom`, zero `native_decide`.
 -/
@@ -34,6 +58,11 @@ def digitSum (b n : ℕ) : ℕ :=
 /-- Base-`b` digit at position `j`: `ε_j(n) = (n / b^j) % b`. -/
 def digitAt (b j n : ℕ) : ℕ :=
   (n / b ^ j) % b
+
+/-- Evaluation of a multivariate integer polynomial `Q ∈ ℤ[X_0, ..., X_{L-1}]` on the base-`b`
+digit vector `(ε_0(n), ..., ε_{L-1}(n))` (matches `DigitSums.H1.B1B5.SpecB1B5.evalDigitPoly`). -/
+def evalDigitPoly (b L : ℕ) (Q : MvPolynomial (Fin L) ℤ) (n : ℕ) : ℤ :=
+  MvPolynomial.eval (fun j : Fin L => (digitAt b j.val n : ℤ)) Q
 
 /-- `isSmooth P q` holds when every prime factor of `q` is at most `P` (`P^+(q) ≤ P`). -/
 def isSmooth (P : ℝ) (q : ℕ) : Prop :=
@@ -111,18 +140,44 @@ noncomputable def middleBlockMean (b j1 j2 : ℕ) (Ψ : ℕ → ℂ) : ℂ :=
 noncomputable def shiftedBlockTM (M r0 : ℕ) (n : ℕ) : ℂ :=
   ((-1 : ℂ)) ^ (digitSum (2 ^ M) (n / 2 ^ r0))
 
-/-- A `1`-bounded polynomial digit cell `F = 1_S · e(Q(ε) / r)` of degree `≤ d`
-in base `b` and modulus `r` on `[0, b^L)` (abstractly packaged by its parameters and boundedness). -/
+/-- **FAITHFULLY REPAIRED `PolyDigitCell`** (Paper 1 canonical polynomial digit cell,
+matching `DigitSums.H1.B1B5.SpecB1B5.inPolyCell` / `polyCellTest` verbatim):
+`F(n) = 1_S(n) · e(Q(ε_0(n), ..., ε_{L-1}(n)) / r)` on `[0, b^L)`, where
+`S = {n < b^L : ∀ j < t, Q_j(ε(n)) ≡ v_j (mod r)}` with `deg Q ≤ d` and `deg Q_j ≤ d`. -/
 structure PolyDigitCell (b r d L : ℕ) where
-  val : ℕ → ℂ
-  bounded : ∀ n < b ^ L, ‖val n‖ ≤ 1
+  t : ℕ
+  Q : MvPolynomial (Fin L) ℤ
+  Qs : Fin t → MvPolynomial (Fin L) ℤ
+  vs : Fin t → ℤ
+  deg_Q : Q.totalDegree ≤ d
+  deg_Qs : ∀ j : Fin t, (Qs j).totalDegree ≤ d
+
+/-- Pointwise evaluation of a polynomial digit cell `F = 1_S · e(Q(ε) / r)` on `[0, b^L)`,
+extended by `0` for `n ≥ b^L` (matching `SpecB1B5.polyCellTest` verbatim). -/
+noncomputable def PolyDigitCell.val {b r d L : ℕ} (cell : PolyDigitCell b r d L) (n : ℕ) : ℂ :=
+  if n < b ^ L ∧ ∀ j : Fin cell.t, evalDigitPoly b L (cell.Qs j) n ≡ cell.vs j [ZMOD (r : ℤ)] then
+    e ((evalDigitPoly b L cell.Q n : ℝ) / (r : ℝ))
+  else 0
+
+lemma PolyDigitCell.norm_val_le_one {b r d L : ℕ} (cell : PolyDigitCell b r d L) (n : ℕ) :
+    ‖cell.val n‖ ≤ 1 := by
+  unfold PolyDigitCell.val
+  split_ifs
+  · let t : ℝ := (evalDigitPoly b L cell.Q n : ℝ) / (r : ℝ)
+    change ‖e t‖ ≤ 1
+    unfold e
+    rw [show 2 * Real.pi * Complex.I * (t : ℂ) = ((2 * Real.pi * t : ℝ) : ℂ) * Complex.I by
+      push_cast; ring]
+    rw [Complex.norm_exp_ofReal_mul_I]
+  · simp
 
 /-- A `1`-bounded full mod-`r` digit function `F(n) = Ψ(ε_0(n) mod r, ..., ε_{L-1}(n) mod r)`
 on `[0, b^L)`. -/
 def isModRDigitFn (b r L : ℕ) (F : ℕ → ℂ) : Prop :=
   (∀ n < b ^ L, ‖F n‖ ≤ 1) ∧
-  ∀ m n : ℕ, m < b ^ L → n < b ^ L →
-    (∀ j < L, digitAt b j m % r = digitAt b j n % r) → F m = F n
+  (∀ m n : ℕ, m < b ^ L → n < b ^ L →
+    (∀ j < L, digitAt b j m % r = digitAt b j n % r) → F m = F n) ∧
+  (∀ n : ℕ, b ^ L ≤ n → F n = 0)
 
 /-- Explicit threshold `b_0^{sd}(θ, ε) = ⌈exp(3 / (2 δ₀))⌉ + 1` from `cor:large-base-full`(a). -/
 noncomputable def b0SD (δ₀ : ℝ) : ℕ :=
@@ -134,7 +189,7 @@ noncomputable def b0Full (r : ℕ) (δ_star : ℝ) : ℕ :=
     (max (r ^ (Nat.ceil (2 / δ_star) + 80))
       (Nat.ceil (Real.exp ((8 / δ_star) * Real.log (8 / δ_star))))) + 1
 
-/-! ### Frozen Target Specifications (Paper 1 v3.6) -/
+/-! ### Target Specifications (Specs 1, 2, 4, 6, 7 Verbatim; Specs 3 & 5 with Faithful `PolyDigitCell`) -/
 
 /-- **Spec 1**: Paper 1, Corollary `cor:small-base-smooth-middle`(a), first statement
 (Arbitrary middle-block digit functions over all moduli `q ≤ N^θ`). -/
@@ -177,7 +232,7 @@ def Spec_cor_small_base_smooth_middle_a_thue_morse
       maxAPMod N q (sumAP (weightVal f) (shiftedBlockTM M r₀)) ≤
         C * (N : ℝ) ^ (1 - c)
 
-/-- **Spec 3**: Paper 1, Corollary `cor:small-base-smooth-middle`(b)
+/-- **Spec 3 (FAITHFULLY REPAIRED)**: Paper 1, Corollary `cor:small-base-smooth-middle`(b)
 (Full polynomial digit cells over `N^{1 - 2θ - ε'}`-smooth moduli with modulus-dependent endpoints). -/
 def Spec_cor_small_base_smooth_middle_b
     (weightVal : ArithWeight → ℕ → ℝ)
@@ -214,7 +269,7 @@ def Spec_cor_small_base_smooth_middle_c
       maxAPMod N q (sumAP (weightVal f) (fun n => e (α * (digitSum b n : ℝ)))) ≤
         C * (N : ℝ) ^ (1 - c)
 
-/-- **Spec 5**: Paper 1, Theorem 1.1(b7) (`thm:smooth-moduli-level`)
+/-- **Spec 5 (FAITHFULLY REPAIRED)**: Paper 1, Theorem 1.1(b7) (`thm:smooth-moduli-level`)
 Combining full polynomial cells (log-power saving) and uncentered digit-sum twists (power saving)
 over `N^{1 - 2θ - ε'}`-smooth moduli `q ≤ N^θ`. -/
 def Spec_thm_smooth_moduli_level
@@ -270,3 +325,5 @@ def Spec_cor_large_base_full_b
           C * (N : ℝ) * (Real.log (N : ℝ)) ^ (-A₀)
 
 end SpecB7LargeBase
+
+#print axioms SpecB7LargeBase.PolyDigitCell.norm_val_le_one
