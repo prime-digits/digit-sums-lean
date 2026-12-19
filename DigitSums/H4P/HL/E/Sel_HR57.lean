@@ -11,7 +11,8 @@ node."
 This file contains only the Input (`HR_Thm5_7`) and the four auxiliary definitions it is stated
 with. The proof of `C3.Inputs.SelbergUpperSieve d` from it is in `Sel_UpperSieve.lean`.
 
-**Transcription status: AWAITING PRINT CHECK.** No copy of Halberstam–Richert (1974) could be read
+**Transcription status: PRINT-CHECKED 19 Dec 2026, HR74 p. 172 (8.2)–(8.3)** (moderator, Dover reprint;
+report `notes/round4-2026-11-25/moderator-tools/backlog-1219/HR74-THM57-PRINTCHECK.md`). Earlier note: no copy of Halberstam–Richert (1974) could be read
 by this seat or by the earlier checking seat (`duetE-work/T2/REPORT-T2.md`, §I3). The statement
 below follows the earlier seat's account of a secondary quotation of the theorem in full
 (arXiv 2510.04026, Prop. 1.2, citing "[HR74, Theorem 5.7]"); that account is a paraphrase, not a
@@ -71,7 +72,7 @@ Statement (as transcribed here). Let `g ≥ 1` and let `a_i, b_i` (`1 ≤ i ≤ 
 ```
 the `O_g`-constant depending on `g` only (here: `∃ K` after `g`, before `a, b, x, y`).
 
-**Transcription: AWAITING PRINT CHECK.** Source used: the earlier checking seat's account
+**Transcription: PRINT-CHECKED 19 Dec 2026, HR74 p. 172 (8.2)–(8.3)** (all reading choices below confirmed). Original source used: the earlier checking seat's account
 (`REPORT-T2.md` §I3) of the secondary quotation arXiv 2510.04026, Prop. 1.2 ("[HR74, Theorem
 5.7]"); that account is not verbatim. Reading choices to confirm on the printed page:
 * (R-HR1) "prime" read as *positive* prime (`0 < a_i n + b_i` and `|a_i n + b_i|` prime). This is
