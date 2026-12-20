@@ -1,0 +1,7 @@
+import DigitSums.Intake.R10945.PureDigitCubeScaleShift
+#print axioms Intake.R10945.two_channel_overlap_scale_shift_plus
+#print axioms Intake.R10945.two_channel_overlap_scale_shift_minus
+#print axioms Intake.R10945.two_channel_overlap_scale_shift_prime
+#print axioms Intake.R10945.cyclic_two_channel_corr_scale_shift_prime
+#print axioms Intake.R10945.two_channel_overlap_decay_uniform
+#print axioms Intake.R10945.two_channel_overlap_decay_general
