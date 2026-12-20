@@ -3,14 +3,15 @@ import DigitSums.H4P.HL.UR.CubeBox.IntMCQLow
 /-!
 # App. G, degree 2: `LowMCQ` from its parts (PROVED)
 
-`lowMCQ_of_parts : Eq9MCQ → BlockDelMCQ → TermAvgQ → LawMassMCQ → LowMCQ`: the proof of
+`lowMCQ_of_parts : GammaOK → Eq9MCQ → BlockDelMCQ → TermAvgQ → LawMassMCQ → LowMCQ`: the proof of
 `IntMC.lowMC_of_parts` with the per-sample terminal bound (d ≥ 3: `terminal_uniform`) replaced
 by the average bound `TermAvgQ` (d = 2: the label-product terminal is small only on average
 over the shift parameter `phiQ`, G3-CORNERS §15.4). Per sample `t ≤ δ + t^p δ^{1-p}`
 (`le_delta_add`), `p = 2^{Kmax}`, `δ = X^{-c₆/p}`.
 
-`mcSingleQ_of_low`: `SamplingMCQ`, `HighMCQ`, `Eq9MCQ`, `BlockDelMCQ`, `TermAvgQ` give `MCSingle`
-for every `P` of degree `2` (law mass PROVED in `IntMCQLow`).
+`mcSingleQ_of_low`: for generic `γ` (`GammaOK b γ`, the hypothesis of `TermAvgQ`), `SamplingMCQ`,
+`HighMCQ`, `Eq9MCQ`, `BlockDelMCQ`, `TermAvgQ` give `MCSingle` for every `P` of degree `2` (law
+mass PROVED in `IntMCQLow`).
 -/
 
 open Finset Polynomial
@@ -51,10 +52,10 @@ theorem pt_bound (pass : Prop) [Decidable pass] (w tm T δ K1 K2 : ℝ) (p : ℕ
 
 set_option maxHeartbeats 4000000 in
 /-- **PROVED** (conditional on `Eq9MCQ`, `BlockDelMCQ`, `TermAvgQ`, `LawMassMCQ`): `LowMCQ`. -/
-theorem lowMCQ_of_parts (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (D q : ℕ)
+theorem lowMCQ_of_parts (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (hγ : GammaOK b γ) (D q : ℕ)
     (h9 : Eq9MCQ b q) (hbd : BlockDelMCQ b hb γ D q) (hta : TermAvgQ b hb γ q)
     (hlm : LawMassMCQ b q) : LowMCQ b γ D q := by
-  have hR := regimeQU_and h9 (regimeQU_and hbd (regimeQU_and hta
+  have hR := regimeQU_and h9 (regimeQU_and hbd (regimeQU_and (hta hγ)
     (regimeQU_and hlm (lGrowthQU_holds b hb 2 (by norm_num)))))
   intro mm Eh hEh a0 c0 l' ha1 ha2 hc0 hsep
   obtain ⟨k0, hk⟩ := hR mm Eh hEh a0 c0 l' ha1 ha2 hc0 hsep
@@ -248,16 +249,16 @@ theorem lowMCQ_of_parts (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (D q : ℕ)
     rw [hδ]; linarith
   nlinarith
 
-/-- **App. G, d = 2, low part split** (PROVED): `SamplingMCQ`, `HighMCQ`, `Eq9MCQ`, `BlockDelMCQ`,
-`TermAvgQ` give `MCSingle` for every `P` of degree `2` (`u₀`, saving, offset exponent before `P`;
-the law mass is `lawMassMCQ_holds`). -/
-theorem mcSingleQ_of_low (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (q : ℕ)
+/-- **App. G, d = 2, low part split** (PROVED): for `GammaOK b γ`, `SamplingMCQ`, `HighMCQ`,
+`Eq9MCQ`, `BlockDelMCQ`, `TermAvgQ` give `MCSingle` for every `P` of degree `2` (`u₀`, saving,
+offset exponent before `P`; the law mass is `lawMassMCQ_holds`). -/
+theorem mcSingleQ_of_low (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (hγ : GammaOK b γ) (q : ℕ)
     (hS : SamplingMCQ b γ 1 q) (hH : HighMCQ b γ 1 q) (h9 : Eq9MCQ b q)
     (hbd : BlockDelMCQ b hb γ 1 q) (hta : TermAvgQ b hb γ q) :
     ∃ u₀ : ℝ, 0 < u₀ ∧ ∃ c : ℝ, 0 < c ∧ ∃ η : ℝ, 0 < η ∧
       ∀ P : ℤ[X], P.natDegree = 2 → 0 < P.leadingCoeff → MCSingle b P γ q u₀ c η :=
   mcSingleQ_of_claims b hb γ q hS hH
-    (lowMCQ_of_parts b hb γ 1 q h9 hbd hta (lawMassMCQ_holds b hb q))
+    (lowMCQ_of_parts b hb γ hγ 1 q h9 hbd hta (lawMassMCQ_holds b hb q))
 
 end H4P.HL.UR.DC.IntMCQ
 

@@ -9,9 +9,10 @@ is that of `f`; `H4.carry_automaton` gives the decay. Hence (PROVED, generic `γ
 * `gcube_translate`, `gcube_conj`, `gcube_conjPow_re` (bookkeeping);
 * `carry_uniform`: `H4.carry_automaton` uniformly in the order `1 ≤ k ≤ K`;
 * **`labelGowersQ_zero : GammaOK b γ → LabelGowersQ b hb γ 0`** and
-  **`terminalCfgQγ_zero : TerminalCfgQγ b hb γ 0`** (via `terminalCfgQ_of_labelGowers`).
+  **`terminalCfgQ_zero : TerminalCfgQ b hb γ 0`** (via `terminalCfgQ_of_labelGowers`; the spec
+  node carries `GammaOK b γ` since D3).
 
-This checks that `LabelGowersQ`/`TerminalCfgQγ` are stated with the right quantifier order and
+This checks that `LabelGowersQ`/`TerminalCfgQ` are stated with the right quantifier order and
 normalisation (the `q = 0` instance is INT's `cubeCarry` bound). The open content of
 `LabelGowersQ` is the case `q ≥ 1` (several labels; see `IntMCQD_Term`).
 -/
@@ -115,8 +116,8 @@ theorem labelGowersQ_zero (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (hγ : GammaOK b �
           inv_mul_cancel₀ hN.ne', one_mul]
 
 /-- **PROVED**: the corrected terminal node for one label (`q = 0`). -/
-theorem terminalCfgQγ_zero (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) : TerminalCfgQγ b hb γ 0 :=
-  fun hγ => terminalCfgQ_of_labelGowers b hb γ 0 (labelGowersQ_zero b hb γ hγ)
+theorem terminalCfgQ_zero (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) : TerminalCfgQ b hb γ 0 :=
+  fun hγ => terminalCfgQ_of_labelGowers b hb γ 0 (labelGowersQ_zero b hb γ hγ) hγ
 
 end H4P.HL.UR.DC.IntMCQ
 
@@ -124,4 +125,4 @@ end H4P.HL.UR.DC.IntMCQ
 #print axioms H4P.HL.UR.DC.IntMCQ.gcube_conjPow_re
 #print axioms H4P.HL.UR.DC.IntMCQ.carry_uniform
 #print axioms H4P.HL.UR.DC.IntMCQ.labelGowersQ_zero
-#print axioms H4P.HL.UR.DC.IntMCQ.terminalCfgQγ_zero
+#print axioms H4P.HL.UR.DC.IntMCQ.terminalCfgQ_zero

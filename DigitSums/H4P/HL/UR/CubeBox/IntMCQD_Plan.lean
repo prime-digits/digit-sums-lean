@@ -6,18 +6,20 @@
 
 ## Dependency of `MCSingle` (d = 2) after this thread
 
-`mcSingleQ_of_openγ` (PROVED): `GammaOK b γ → HighMCQ → Eq9MCQ → BlockDelMCQ → TermAvgQγ → MCSingle`.
-Open: `HighMCQ`, `Eq9MCQ`, `BlockDelMCQ`, `TermAvgQ` (for generic `γ`). `TerminalCfgQ` is still not
+`mcSingleQ_of_open` (PROVED): `GammaOK b γ → HighMCQ → Eq9MCQ → BlockDelMCQ → TermAvgQ → MCSingle`
+(since D3, `TerminalCfgQ` and `TermAvgQ` carry `GammaOK b γ` in the spec, `IntMCQLow`; the D2
+copies `TerminalCfgQγ`, `TermAvgQγ`, `mcSingleQ_of_openγ` were removed).
+Open: `HighMCQ`, `Eq9MCQ`, `BlockDelMCQ`, `TermAvgQ`. `TerminalCfgQ` is still not
 used by the assembly; it is meant to give `TermAvgQ` together with equidistribution of `MCQ.phiQ`
-(not reduced in Lean). `TerminalCfgQγ ⟸ LabelGowersQγ` is PROVED; `LabelGowersQ` holds for
+(not reduced in Lean). `TerminalCfgQ ⟸ LabelGowersQγ` is PROVED; `LabelGowersQ` holds for
 `q = 0` (PROVED); `q ≥ 1` is open.
 
 ## Falsity
 
-`TerminalCfgQ b hb γ q` (and `TermAvgQ`) have no condition on `γ`; at `γ = 0` the node is
-false (`not_terminalCfgQ_zero`, PROVED). Numerically false whenever `(b - 1)γ ∈ ℤ`
-(`d1220-scripts/mcqd_cfg_check.out`, Part A). Fix: the guarded forms `TerminalCfgQγ`,
-`TermAvgQγ` (hypothesis `GammaOK b γ`, as for `d ≥ 3`).
+The original `TerminalCfgQ b hb γ q` (and `TermAvgQ`) had no condition on `γ`; at `γ = 0` that
+form is false (`TerminalCfgQ_unguarded`, `not_terminalCfgQ_unguarded_zero`, PROVED). Numerically
+false whenever `(b - 1)γ ∈ ℤ` (`d1220-scripts/mcqd_cfg_check.out`, Part A). Fix (D3, in the spec):
+hypothesis `GammaOK b γ` on `TerminalCfgQ` and `TermAvgQ`, as for `d ≥ 3`.
 
 ## `LabelGowersQ` for `q ≥ 1`: the argument (not formalised)
 
@@ -52,8 +54,8 @@ Lean plan (strictly smaller nodes): `VonNeumannQ` (step 2, pure additive combina
 * §17 (line 509) has subsections numbered `15.1`–`15.6` (lines 519, 536, 545, 564, 601, 612);
   §18 (line 636) has subsections `15.0`–`15.5` (lines 642–764). Two top sections are numbered
   `## 13.` (lines 275 and 355).
-* §17, 15.4 / 15.6 and `IntMCQLow` docstring: `TerminalCfgQ`/`TermAvgQ` are stated without the
-  `(b - 1)γ ∉ ℤ` condition, under which they are false (above).
+* §17, 15.4 / 15.6: `TerminalCfgQ`/`TermAvgQ` are stated without the `(b - 1)γ ∉ ℤ` condition,
+  under which they are false (above; fixed in Lean at D3).
 * `IntMCQLow.TermAvgQ` averages `termCfg`, which includes `K' = 0`, while `TerminalCfgQ` requires
   `1 ≤ K'`; the reduction needs `cfgCube_{K'=0} ≤ (cfgCube_{K'=1} with κ(1,·) = κ(0,·))^{1/2}`
   (true: `E_h |E_v F(v) conj F(v+h)| ≥ |E_v F|²`).
