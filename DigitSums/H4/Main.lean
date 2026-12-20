@@ -12,6 +12,7 @@ import DigitSums.H4.IntervalAll
 import DigitSums.H4.Residual
 import DigitSums.H4.QuadChain
 import DigitSums.H4.FinalDeg3
+import DigitSums.H4.Final
 
 /-!
 # H4 assembly (Q8010, Q8010b)
@@ -23,8 +24,8 @@ Status (see the Q8010b REPORT):
   `gelfond_integers_deg3` (integer half of `Spec.gelfond`).
 * `Spec.primes` / `Spec.gelfond` in full are reduced, sorry-free, to the pair estimate `PairEst`
   (every `P`) and the single estimate for quadratic `P` (`primes_of_residual`,
-  `gelfond_of_residual`). The theorem `gelfond` below instantiates the reduction with the
-  frozen (sorried) `H4.Spec.primes`, so its axioms show `sorryAx` from that source only.
+  `gelfond_of_residual`). The theorem `gelfond` below instantiates the reduction with
+  `H4.Final.primes` (it used to use the frozen, sorried, `H4.Spec.primes`), so it is sorry-free.
 -/
 open Finset
 
@@ -44,9 +45,10 @@ theorem gelfond_reduction (h1 : H4.PrimesBound .one) (h2 : H4.PrimesBound .prime
       Filter.atTop (nhds (1 / (m : ℝ))) :=
   H4.gelfond_of_primesBound h1 h2 b hb P hd hlead m hm hcop r
 
-/-- `PrimesBound w` is literally the conclusion of `H4.Spec.primes w`. -/
+/-- `PrimesBound w` is literally the conclusion of `H4.Spec.primes w`; proved by the sorry-free
+`H4.Final.primes` (it used to be instantiated with the frozen, sorried, `H4.Spec.primes`). -/
 theorem primesBound_of_spec (w : Spec.Weight) : H4.PrimesBound w :=
-  fun b hb P hd hlead γ hγ D => Spec.primes w b hb P hd hlead γ hγ D
+  fun b hb P hd hlead γ hγ D => H4.Final.primes w b hb P hd hlead γ hγ D
 
 /-- `H4.Spec.gelfond`, obtained from `H4.Spec.primes` via the sorry-free reduction.
 The statement is checked against the frozen one by `gelfond_matches_spec` below. -/

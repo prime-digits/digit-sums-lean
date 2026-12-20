@@ -1,0 +1,136 @@
+chunk1 (100 mods) import clash -> split 50 + 50: already contains 'SpecB1B5.inBinaryCell'
+chunk2 (50 mods) import clash -> split 25 + 25: already contains 'SpecB1B5.inBinaryCell'
+chunk3 (25 mods) import clash -> split 13 + 12: already contains 'SpecB1B5.inBinaryCell'
+chunk4 (13 mods) PASS rc=0 3s [AUDIT modules=373 constants=19741]
+chunk5 (12 mods) PASS rc=0 2s [AUDIT modules=106 constants=4030]
+chunk6 (25 mods) PASS rc=0 3s [AUDIT modules=54 constants=1702]
+chunk7 (50 mods) PASS rc=0 2s [AUDIT modules=162 constants=5575]
+chunk8 (100 mods) PASS rc=0 3s [AUDIT modules=150 constants=5166]
+chunk9 (100 mods) PASS rc=0 2s [AUDIT modules=217 constants=9275]
+chunk10 (100 mods) import clash -> split 50 + 50: already contains 'H4.Int.ForBands'
+chunk11 (50 mods) PASS rc=0 3s [AUDIT modules=231 constants=13822]
+chunk12 (50 mods) import clash -> split 25 + 25: already contains 'H4.Int.ForBands'
+chunk13 (25 mods) import clash -> split 13 + 12: already contains 'H4.Int.ForBands'
+chunk14 (13 mods) import clash -> split 7 + 6: already contains 'H4.Int.ForBands'
+chunk15 (7 mods) PASS rc=0 2s [AUDIT modules=12 constants=318]
+chunk16 (6 mods) import clash -> split 3 + 3: already contains 'H4.Int.ForBands'
+chunk17 (3 mods) import clash -> split 2 + 1: already contains 'H4.Int.ForBands'
+chunk18 (2 mods) PASS rc=0 3s [AUDIT modules=33 constants=3408]
+chunk19 (1 mods) FAIL rc=1 2s [AUDIT modules=13 constants=667]
+  AUDIT FAIL: 2 constant(s) depend on sorryAx, 0 project axiom(s)
+  AUDIT-HIT H4.Int.integers_from_claims (module DigitSums.H4.IntSkeleton) depends on sorryAx
+  AUDIT-HIT H4.Int.integers_from_claims_matches (module DigitSums.H4.IntSkeleton) depends on sorryAx
+chunk20 (3 mods) import clash -> split 2 + 1: already contains 'H4.Int.ForBands'
+chunk21 (2 mods) import clash -> split 1 + 1: already contains 'H4.Int.ForBands'
+chunk22 (1 mods) PASS rc=0 3s [AUDIT modules=33 constants=3397]
+chunk23 (1 mods) FAIL rc=1 2s [AUDIT modules=12 constants=649]
+  AUDIT FAIL: 3 constant(s) depend on sorryAx, 0 project axiom(s)
+  AUDIT-HIT H4.Int.claim_cauchy_step_proof (module DigitSums.H4.IntC_claim_cauchy_step) depends on sorryAx
+  AUDIT-HIT H4.Int.integers_from_claims (module DigitSums.H4.IntSkeleton) depends on sorryAx
+  AUDIT-HIT H4.Int.integers_from_claims_matches (module DigitSums.H4.IntSkeleton) depends on sorryAx
+chunk24 (1 mods) FAIL rc=1 3s [AUDIT modules=22 constants=1209]
+  AUDIT FAIL: 2 constant(s) depend on sorryAx, 0 project axiom(s)
+  AUDIT-HIT H4.Int.integers_from_claims (module DigitSums.H4.IntSkeleton) depends on sorryAx
+  AUDIT-HIT H4.Int.integers_from_claims_matches (module DigitSums.H4.IntSkeleton) depends on sorryAx
+chunk25 (12 mods) import clash -> split 6 + 6: already contains 'H4.Int.ForBands'
+chunk26 (6 mods) FAIL rc=1 2s [AUDIT modules=32 constants=2353]
+  AUDIT FAIL: 24 constant(s) depend on sorryAx, 0 project axiom(s)
+  AUDIT-HIT H4.Int.claim_eq5_proof (module DigitSums.H4.IntC_claim_eq5) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_eq9_base (module DigitSums.H4.IntC_claim_eq9) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_eq9_dist (module DigitSums.H4.IntC_claim_eq9) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_eq9_easy (module DigitSums.H4.IntC_claim_eq9) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_eq9_eq5u (module DigitSums.H4.IntC_claim_eq9) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_eq9_excmass (module DigitSums.H4.IntC_claim_eq9) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_eq9_mixed_harm (module DigitSums.H4.IntC_claim_eq9) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_eq9_mixed_path (module DigitSums.H4.IntC_claim_eq9) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_eq9_mixed_same (module DigitSums.H4.IntC_claim_eq9) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_eq9_proof (module DigitSums.H4.IntC_claim_eq9) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_eq9_single (module DigitSums.H4.IntC_claim_eq9) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_eq9_single_path (module DigitSums.H4.IntC_claim_eq9) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_eq9_transfer (module DigitSums.H4.IntC_claim_eq9) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_eq9_transferM (module DigitSums.H4.IntC_claim_eq9) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_guard_proof (module DigitSums.H4.IntC_claim_guard) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_high_bands_deleted_basics (module DigitSums.H4.IntC_claim_high_bands_deleted) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_high_bands_deleted_cancel (module DigitSums.H4.IntC_claim_high_bands_deleted) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_high_bands_deleted_cancel_point (module DigitSums.H4.IntC_claim_high_bands_deleted) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_high_bands_deleted_cauchy (module DigitSums.H4.IntC_claim_high_bands_deleted) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_high_bands_deleted_guard_stage (module DigitSums.H4.IntC_claim_high_bands_deleted) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_high_bands_deleted_proof (module DigitSums.H4.IntC_claim_high_bands_deleted) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_law_mass_proof (module DigitSums.H4.IntC_claim_law_mass) depends on sorryAx
+  AUDIT-HIT H4.Int.integers_from_claims (module DigitSums.H4.IntSkeleton) depends on sorryAx
+  AUDIT-HIT H4.Int.integers_from_claims_matches (module DigitSums.H4.IntSkeleton) depends on sorryAx
+chunk27 (6 mods) import clash -> split 3 + 3: already contains 'H4.Int.ForBands'
+chunk28 (3 mods) FAIL rc=1 3s [AUDIT modules=16 constants=721]
+  AUDIT FAIL: 4 constant(s) depend on sorryAx, 0 project axiom(s)
+  AUDIT-HIT H4.Int.claim_mass_proof (module DigitSums.H4.IntC_claim_mass) depends on sorryAx
+  AUDIT-HIT H4.Int.claim_sampling_proof (module DigitSums.H4.IntC_claim_sampling) depends on sorryAx
+  AUDIT-HIT H4.Int.integers_from_claims (module DigitSums.H4.IntSkeleton) depends on sorryAx
+  AUDIT-HIT H4.Int.integers_from_claims_matches (module DigitSums.H4.IntSkeleton) depends on sorryAx
+chunk29 (3 mods) import clash -> split 2 + 1: already contains 'H4.Int.ForBands'
+chunk30 (2 mods) import clash -> split 1 + 1: already contains 'H4.Int.ForBands'
+chunk31 (1 mods) FAIL rc=1 2s [AUDIT modules=14 constants=767]
+  AUDIT FAIL: 3 constant(s) depend on sorryAx, 0 project axiom(s)
+  AUDIT-HIT H4.Int.claim_stability_proof (module DigitSums.H4.IntC_claim_stability) depends on sorryAx
+  AUDIT-HIT H4.Int.integers_from_claims (module DigitSums.H4.IntSkeleton) depends on sorryAx
+  AUDIT-HIT H4.Int.integers_from_claims_matches (module DigitSums.H4.IntSkeleton) depends on sorryAx
+chunk32 (1 mods) PASS rc=0 3s [AUDIT modules=42 constants=3890]
+chunk33 (1 mods) PASS rc=0 2s [AUDIT modules=42 constants=4080]
+chunk34 (25 mods) PASS rc=0 3s [AUDIT modules=74 constants=6810]
+chunk35 (100 mods) import clash -> split 50 + 50: already contains 'H4.Int.ForBands'
+chunk36 (50 mods) import clash -> split 25 + 25: already contains 'H4.Int.ForBands'
+chunk37 (25 mods) import clash -> split 13 + 12: already contains 'H4.Int.ForBands'
+chunk38 (13 mods) PASS rc=0 2s [AUDIT modules=57 constants=5015]
+chunk39 (12 mods) import clash -> split 6 + 6: already contains 'H4.Int.ForBands'
+chunk40 (6 mods) PASS rc=0 3s [AUDIT modules=38 constants=3543]
+chunk41 (6 mods) import clash -> split 3 + 3: already contains 'H4.Int.ForBands'
+chunk42 (3 mods) import clash -> split 2 + 1: already contains 'H4.Int.ForBands'
+chunk43 (2 mods) import clash -> split 1 + 1: already contains 'H4.Int.ForBands'
+chunk44 (1 mods) FAIL rc=1 2s [AUDIT modules=11 constants=596]
+  AUDIT FAIL: 2 constant(s) depend on sorryAx, 0 project axiom(s)
+  AUDIT-HIT H4.Int.integers_from_claims (module DigitSums.H4.IntSkeleton) depends on sorryAx
+  AUDIT-HIT H4.Int.integers_from_claims_matches (module DigitSums.H4.IntSkeleton) depends on sorryAx
+chunk45 (1 mods) PASS rc=0 3s [AUDIT modules=45 constants=3887]
+chunk46 (1 mods) PASS rc=0 2s [AUDIT modules=5 constants=114]
+chunk47 (3 mods) PASS rc=0 3s [AUDIT modules=15 constants=839]
+chunk48 (25 mods) PASS rc=0 2s [AUDIT modules=118 constants=8489]
+chunk49 (50 mods) PASS rc=0 3s [AUDIT modules=161 constants=10030]
+chunk50 (100 mods) PASS rc=0 2s [AUDIT modules=144 constants=4409]
+chunk51 (100 mods) PASS rc=0 2s [AUDIT modules=251 constants=8473]
+chunk52 (100 mods) PASS rc=0 3s [AUDIT modules=424 constants=21762]
+chunk53 (100 mods) PASS rc=0 3s [AUDIT modules=402 constants=20037]
+chunk54 (100 mods) PASS rc=0 2s [AUDIT modules=274 constants=13442]
+chunk55 (15 mods) PASS rc=0 3s [AUDIT modules=178 constants=9188]
+---
+modules listed: 1015, chunks run: 33, work dir: /tmp/audit_nosorry.20563
+root namespaces seen:  B1B5Algebra B7FourierSplit BoundingSieve ColumnCS ContDiffBump D1220 DigitSums DirichletCharacter H4 H4L H4P Option Q11602 Q11602Fejer Q11602Gowers SpecB1B5 SpecB7LargeBase ZMod «commandaudit_axioms_» 
+declared Spec stubs met: 50 (of 78 entries in allowed+known lists)
+distinct sorry hits: 28
+AUDIT-HIT H4.Int.claim_cauchy_step_proof
+AUDIT-HIT H4.Int.claim_eq5_proof
+AUDIT-HIT H4.Int.claim_eq9_base
+AUDIT-HIT H4.Int.claim_eq9_dist
+AUDIT-HIT H4.Int.claim_eq9_easy
+AUDIT-HIT H4.Int.claim_eq9_eq5u
+AUDIT-HIT H4.Int.claim_eq9_excmass
+AUDIT-HIT H4.Int.claim_eq9_mixed_harm
+AUDIT-HIT H4.Int.claim_eq9_mixed_path
+AUDIT-HIT H4.Int.claim_eq9_mixed_same
+AUDIT-HIT H4.Int.claim_eq9_proof
+AUDIT-HIT H4.Int.claim_eq9_single
+AUDIT-HIT H4.Int.claim_eq9_single_path
+AUDIT-HIT H4.Int.claim_eq9_transfer
+AUDIT-HIT H4.Int.claim_eq9_transferM
+AUDIT-HIT H4.Int.claim_guard_proof
+AUDIT-HIT H4.Int.claim_high_bands_deleted_basics
+AUDIT-HIT H4.Int.claim_high_bands_deleted_cancel
+AUDIT-HIT H4.Int.claim_high_bands_deleted_cancel_point
+AUDIT-HIT H4.Int.claim_high_bands_deleted_cauchy
+AUDIT-HIT H4.Int.claim_high_bands_deleted_guard_stage
+AUDIT-HIT H4.Int.claim_high_bands_deleted_proof
+AUDIT-HIT H4.Int.claim_law_mass_proof
+AUDIT-HIT H4.Int.claim_mass_proof
+AUDIT-HIT H4.Int.claim_sampling_proof
+AUDIT-HIT H4.Int.claim_stability_proof
+AUDIT-HIT H4.Int.integers_from_claims
+AUDIT-HIT H4.Int.integers_from_claims_matches
+AUDIT-ALL FAIL
