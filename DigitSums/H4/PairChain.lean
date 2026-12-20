@@ -29,12 +29,60 @@ import DigitSums.H4.IntPQC_high_bands_deleted
 import DigitSums.H4.IntPQC_eq9
 import DigitSums.H4.IntPQC_block_deletion
 import DigitSums.H4.IntPQC_law_mass
+import DigitSums.H4L.PQMixedHarm
 
 /-!
 # PairChain (Q8010b): the pair estimate `PairEst` for every degree `≥ 2`
 -/
 
 namespace H4
+
+/-! ## The `d = 2` pair test (9): the legacy names, sorry-free
+
+These three theorems used to sit in `H4/IntPQC_eq9.lean`, where `claimPQ_eq9_mixed_harm` was
+proved by `sorry`. Same names, same statements; the proofs now go through the sorry-free
+`H4L.PQ.mixed_harm : H4.IntPQ.MixedHarm` (`H4L/PQMixedHarm.lean`) and the copies
+`claimPQ_eq9_bnd_T3path_of_harm`, `claimPQ_eq9_of_harm` of `H4L/PQClose.lean`. -/
+
+section LegacyEq9
+
+open Finset Polynomial
+open scoped Classical
+
+namespace IntPQ
+
+open H4.Int H4.IntP
+open H4.IntQ (muQ BexQ)
+
+/-- the harmonics of the mixed phase at `ω ≠ 0` for the `d = 2` pair are power-small on average
+over the pair sampling law (PR "Quadratics" l.50–72); proof: `H4L.PQ.mixed_harm`. -/
+theorem claimPQ_eq9_mixed_harm (h5 : claimPQ_eq5quad) (hst : claimPQ_stability)
+    (hms : claimPQ_mass) (b : ℕ) (hb : 2 ≤ b) (P : ℤ[X]) (hd : P.natDegree = 2)
+    (hlead : 0 < P.leadingCoeff) (γ : ℝ) (hγ : ∀ z : ℤ, ((b : ℝ) - 1) * γ ≠ z) (D : ℕ) (u : ℝ)
+    (hu : 0 < u) :
+    PRegimeQ b P (fun pp => ForBandsP b P u pp (fun pcs => ∃ θ : ℝ, 0 < θ ∧ ∃ ℓ1 : ℝ, 0 < ℓ1 ∧
+      ∀ ℓ : ℝ, 0 < ℓ → ℓ < ℓ1 → ∀ Nmax : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∃ ν0 : ℕ, ∀ ν, ν0 ≤ ν →
+        ∀ K, Kok b u ν K → ∀ N ≤ Nmax, ∀ s : PSched (pcs ν K).H N, (pcs ν K).SchedOKP s →
+        ∀ l n : ℤ, 1 ≤ |l| → |l| ≤ ((pcs ν K).L ℓ : ℤ) ^ 100 → 1 ≤ |n| →
+        |n| ≤ ((pcs ν K).L ℓ : ℤ) ^ 100 → ∀ v ∈ H4.IntQ.C2.endpts (pcs ν K).base ℓ, ∀ i : Bool,
+        ∀ ω : Fin N → Bool, (ω ≠ fun _ => false) → ∀ m : ℤ, m ≠ 0 →
+        (|m| : ℝ) ≤ ((pcs ν K).base.Y : ℝ) ^ (0.001 : ℝ) →
+          claimPQ_eq9_hsum (pcs ν K) s l n v i ω m ≤ C * (pcs ν K).Xr ^ (-θ))) :=
+  H4L.PQ.mixed_harm h5 hst hms b hb P hd hlead γ hγ D u hu
+
+/-- mixed test at `ω ≠ 0`, either label: Fejér majorant `claim_eq9_fejer` + harmonics
+`claimPQ_eq9_mixed_harm` (INT `claim_eq9_mixed_path`). -/
+theorem claimPQ_eq9_bnd_T3path (h5 : claimPQ_eq5quad) (hst : claimPQ_stability)
+    (hms : claimPQ_mass) : claimPQ_eq9_Est claimPQ_eq9_F5 :=
+  claimPQ_eq9_bnd_T3path_of_harm H4L.PQ.mixed_harm h5 hst hms
+
+theorem claimPQ_eq9_of (h5 : claimPQ_eq5quad) (hst : claimPQ_stability)
+    (hms : claimPQ_mass) : claimPQ_eq9 :=
+  claimPQ_eq9_of_harm H4L.PQ.mixed_harm h5 hst hms
+
+end IntPQ
+
+end LegacyEq9
 
 theorem pairClaims_holds : PairClaims := by
   have h4 := IntP.claimP_eq4_holds
@@ -81,3 +129,4 @@ end H4
 
 #print axioms H4.pairEst_deg3
 #print axioms H4.pairEst_quad
+#print axioms H4.IntPQ.claimPQ_eq9_of

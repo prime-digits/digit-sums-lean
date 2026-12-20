@@ -4,11 +4,13 @@ import DigitSums.H4.IntPQC_eq9
 /-!
 # PQClose (Q10117): `claimPQ_eq9` for the quadratic pair, from the mixed-harmonic lemma
 
-`H4/IntPQC_eq9.lean` (Q8010b) proves every piece of `claimPQ_eq9` except the sub-lemma
-`claimPQ_eq9_mixed_harm`, which it leaves as `sorry`. This file re-proves the two declarations that
-sit downstream of that sub-lemma (`claimPQ_eq9_bnd_T3path`, `claimPQ_eq9_of`), verbatim, except that
-the sub-lemma is now an explicit hypothesis `harm` of exactly its type. Nothing here uses the
-sorried declaration (check: `#print axioms` at the end shows only the standard axioms).
+`H4/IntPQC_eq9.lean` (Q8010b) proves every piece of `claimPQ_eq9` except the mixed-harmonic
+sub-lemma, whose statement it records as the `Prop` `H4.IntPQ.MixedHarm` (it used to be the sorried
+theorem `claimPQ_eq9_mixed_harm`; `MixedHarm` was defined here as its type). This file proves the
+two declarations that sit downstream of that sub-lemma (`claimPQ_eq9_bnd_T3path`,
+`claimPQ_eq9_of`), verbatim, with the sub-lemma as an explicit hypothesis `harm : MixedHarm`
+(check: `#print axioms` at the end shows only the standard axioms). `H4L.PQ.mixed_harm` proves
+`MixedHarm`; `H4/PairChain.lean` then gives the legacy names their sorry-free proofs.
 
 The declarations are placed in namespace `H4.IntPQ` (new names, suffix `_of_harm`) so that the
 copied proofs elaborate exactly as in the source file.
@@ -24,9 +26,6 @@ open H4.Int H4.IntP
 open H4.IntQ (muQ BexQ)
 
 noncomputable section
-
-/-- the type of the open sub-lemma of `IntPQC_eq9.lean`. -/
-abbrev MixedHarm : Prop := type_of% @claimPQ_eq9_mixed_harm
 
 set_option maxHeartbeats 2000000 in
 /-- mixed test at `ω ≠ 0`, either label: Fejér majorant `claim_eq9_fejer` + harmonics
