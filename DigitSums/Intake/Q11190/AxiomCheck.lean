@@ -1,0 +1,45 @@
+import DigitSums.Intake.Q11190.V36b_RealQuadratic
+import DigitSums.Intake.Q11190.V36b_SmoothGapFree
+import DigitSums.Intake.Q11190.V36b_TwoSidedUncond
+#print axioms Intake.Q11190.SmoothGapFree.divisor_gap_exists
+#print axioms Intake.Q11190.SmoothGapFree.divisor_gap_dvd
+#print axioms Intake.Q11190.SmoothGapFree.split_base_coprime
+#print axioms Intake.Q11190.SmoothGapFree.smooth_subset_gapFree
+#print axioms Intake.Q11190.SmoothGapFree.gapFree_typeII_factor_extraction
+#print axioms Intake.Q11190.SmoothGapFree.digitSum_add_mul_pow
+#print axioms Intake.Q11190.SmoothGapFree.uk_window_no_overflow
+#print axioms Intake.Q11190.SmoothGapFree.uk_window_digitSum_shift
+#print axioms Intake.Q11190.SmoothGapFree.uk_window_alternating_shift
+#print axioms Intake.Q11190.SmoothGapFree.uk_window_pairing_factor_eq_abs_cos
+#print axioms Intake.Q11190.SmoothGapFree.uk_window_pairing_factor_lt_one
+#print axioms Intake.Q11190.SmoothGapFree.midblock_dft_vanishes_of_not_dvd
+#print axioms Intake.Q11190.SmoothGapFree.midblock_low_height_vanishing
+#print axioms Intake.Q11190.SmoothGapFree.cor_small_base_a_prime_holder_closure
+#print axioms Intake.Q11190.SmoothGapFree.v36b_smoothGapFree_nonvacuity
+#print axioms Intake.Q11190.TwoSidedUncond.dyadicShell_card
+#print axioms Intake.Q11190.TwoSidedUncond.ts_shell_sin_sq_ge_half
+#print axioms Intake.Q11190.TwoSidedUncond.ts_shell_sin_sq_lower_bound
+#print axioms Intake.Q11190.TwoSidedUncond.ts_shell_l2_to_l1
+#print axioms Intake.Q11190.TwoSidedUncond.holder_2_4_4_finset
+#print axioms Intake.Q11190.TwoSidedUncond.ts_case2_product_bound
+#print axioms Intake.Q11190.TwoSidedUncond.ts_rough_omega_bound
+#print axioms Intake.Q11190.TwoSidedUncond.ts_prime_moduli_in_Q
+#print axioms Intake.Q11190.TwoSidedUncond.ts_assembly_exponents_close
+#print axioms Intake.Q11190.TwoSidedUncond.squarefree_base_rad_split
+#print axioms Intake.Q11190.TwoSidedUncond.mu_coprime_indicator_conv
+#print axioms Intake.Q11190.TwoSidedUncond.v36b_twoSided_nonvacuity
+#print axioms Intake.Q11190.RealQuadratic.carryDiffMatrix_mul_inv
+#print axioms Intake.Q11190.RealQuadratic.binary_three_summand_carry_identity
+#print axioms Intake.Q11190.RealQuadratic.skew_polar_matrix_ident
+#print axioms Intake.Q11190.RealQuadratic.skew_parity_polarization_mod2
+#print axioms Intake.Q11190.RealQuadratic.card_bit_pattern_eq
+#print axioms Intake.Q11190.RealQuadratic.prop_rq_col_zero_freq_vanishes
+#print axioms Intake.Q11190.RealQuadratic.prop_rq_col_geom_kernel_bound
+#print axioms Intake.Q11190.RealQuadratic.prop_rq_col_exponent_closure
+#print axioms Intake.Q11190.RealQuadratic.prop_rq_res_formal_copy_tv_identity
+#print axioms Intake.Q11190.RealQuadratic.quad_poly_third_deriv_zero
+#print axioms Intake.Q11190.RealQuadratic.stretched_exp_le_inv_pow
+#print axioms Intake.Q11190.RealQuadratic.thm1a_landau_siegel_free_gives_effective_thm1b
+#print axioms Intake.Q11190.RealQuadratic.siegel_small_conductor_pointwise_decay
+#print axioms Intake.Q11190.RealQuadratic.item6_nonvacuity_LambdaS_ne_vonMangoldt
+#print axioms Intake.Q11190.RealQuadratic.v36b_realQuad_nonvacuity

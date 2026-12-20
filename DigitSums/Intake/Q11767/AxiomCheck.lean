@@ -1,0 +1,11 @@
+import DigitSums.Intake.Q11767.RealQuadColFull
+import DigitSums.Intake.Q11767.RealQuadResFull
+import DigitSums.Intake.Q11767.RealQuadThm15
+#print axioms Intake.Q11767.RealQuadColFull.prop_rq_col_s_le_6_windows
+#print axioms Intake.Q11767.RealQuadColFull.prop_rq_col_one_slope_full_25r
+#print axioms Intake.Q11767.RealQuadColFull.prop_rq_col_two_slope_full_25r
+#print axioms Intake.Q11767.RealQuadResFull.prop_rq_res_concrete_assembly
+#print axioms Intake.Q11767.RealQuadResFull.prop_rq_res_contraction
+#print axioms Intake.Q11767.RealQuadThm15.leng_printed_implies_v36a
+#print axioms Intake.Q11767.RealQuadThm15.thm_real_quad_stage34_from_inexpensive_lift
+#print axioms Intake.Q11767.RealQuadThm15.v36a_loose_exc_allows_trivial_chi
