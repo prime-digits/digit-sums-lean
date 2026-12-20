@@ -12,7 +12,9 @@ import DigitSums.H1.D1220.RQRoughZQ
 import DigitSums.H1.D1220.B2IITail
 import DigitSums.H1.D1220.B2MainII
 import DigitSums.H1.D1220.EBMajor
-/-! Gate D2 (Duet D, 20 Dec 2026): axiom audit of the headline theorems added or changed since gate D1. -/
+/-! Gate D2 (Duet D, 20 Dec 2026): axiom audit of the headline theorems added or changed since gate D1.
+Gate D3 renamed two of them: `not_terminalCfgQ_zero` is now `not_terminalCfgQ_unguarded_zero`, and
+`mcSingleQ_of_openγ` was folded into `mcSingleQ_of_open` (TerminalCfgQ/TermAvgQ now carry GammaOK). -/
 #print axioms H4.pairEst_quad
 #print axioms H4.Final.pairEst_all
 #print axioms H4.Final.primes
@@ -22,9 +24,9 @@ import DigitSums.H1.D1220.EBMajor
 #print axioms H4P.HL.UR.DC.IntMCD.mcSingle_deg3_holds
 #print axioms H4P.HL.UR.DC.IntMCD.eq5MCP_holds
 #print axioms H4P.HL.UR.DC.IntMCD.eq9MCP_holds
-#print axioms H4P.HL.UR.DC.IntMCQ.not_terminalCfgQ_zero
+#print axioms H4P.HL.UR.DC.IntMCQ.not_terminalCfgQ_unguarded_zero
 #print axioms H4P.HL.UR.DC.IntMCQ.terminalCfgQ_of_labelGowers
-#print axioms H4P.HL.UR.DC.IntMCQ.mcSingleQ_of_openγ
+#print axioms H4P.HL.UR.DC.IntMCQ.mcSingleQ_of_open
 #print axioms H4P.HL.UR.DC.IntMCPD.mcPair_of_open3
 #print axioms H4P.HL.UR.DC.IntMCPD.samplingMCPP_of_parts
 #print axioms D1220.B3.node_pcSubcaseA

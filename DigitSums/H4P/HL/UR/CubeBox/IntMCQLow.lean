@@ -19,8 +19,10 @@ Written check: `notes/duet/lean-E-1219/G3-CORNERS.md` §15.3–15.4.
 * `BlockDelMCQ` (OPEN, §8 per passing sample, with the `cfgCube` terminal), `TermAvgQ` (OPEN, the
   law-average of the terminal is `≤ C L^{-c}`; from `TerminalCfgQ` + equidistribution of `φ`),
   `TerminalCfgQ` (OPEN, the configuration carry-automaton estimate; falsify-first in
-  `scripts/mcq_cfg_test.py`; uses non-degeneracy).
-* **`lowMCQ_of_parts : Eq9MCQ → BlockDelMCQ → TermAvgQ → LawMassMCQ → LowMCQ`** (PROVED; the
+  `scripts/mcq_cfg_test.py`; uses non-degeneracy). Both terminal nodes carry the hypothesis
+  `GammaOK b γ` (`(b - 1)γ ∉ ℤ`, as for `d ≥ 3`; Duet D, 20 Dec): the unguarded form
+  `TerminalCfgQ_unguarded` is false at `γ = 0` (`IntMCQD_Counter`).
+* **`lowMCQ_of_parts : GammaOK → Eq9MCQ → BlockDelMCQ → TermAvgQ → LawMassMCQ → LowMCQ`** (PROVED; the
   `lowMC_of_parts` proof with the per-sample terminal bound replaced by an average one:
   `t ≤ δ + t^p δ^{1-p}` for `0 ≤ t ≤ 1`), and `mcSingleQ_of_low`.
 -/
@@ -195,16 +197,38 @@ noncomputable def cfgCarry (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (Lx K' : ℕ) {q 
   ((G * b ^ Lx : ℕ) : ℝ)⁻¹ * ∑ j ∈ Finset.range (G * b ^ Lx),
     cfgCube b hb γ Lx K' σ ε ((j : ℝ) / G) κ
 
-/-- **The d = 2 terminal estimate** (OPEN; G3-CORNERS §15.4): the label-product cube, averaged
-over the shift parameter, is power-small in `L = b^{Lx}`, uniformly in injective label offsets
-`|σ| ≤ L^{ε₀}`, conjugation patterns, carry arrays and grids `G ≥ 1`. The INT carry automaton
-read on the configuration `v + ω·h + σ_ι W`. Needs injectivity: `σ = (0, 0)`, `ε = (0, 1)` gives `1`. -/
+/-- the generic-`γ` condition `(b - 1)γ ∉ ℤ` (as in `H4.Int.terminal_uniform` and
+`IntMCD.mcSingle_deg3_holds`). Without it the d = 2 terminal nodes are false: at `γ = 0` the
+digit function is `≡ 1` (`IntMCQD_Counter.not_terminalCfgQ_unguarded_zero`), and numerically
+whenever `(b - 1)γ ∈ ℤ` (then `e(γ s_b(v)) = e(γ v)` up to wrap-around). -/
+def GammaOK (b : ℕ) (γ : ℝ) : Prop := ∀ z : ℤ, ((b : ℝ) - 1) * γ ≠ z
+
+/-- **The d = 2 terminal estimate** (OPEN; G3-CORNERS §15.4): for generic `γ` (`GammaOK b γ`),
+the label-product cube, averaged over the shift parameter, is power-small in `L = b^{Lx}`,
+uniformly in injective label offsets `|σ| ≤ L^{ε₀}`, conjugation patterns, carry arrays and grids
+`G ≥ 1`. The INT carry automaton read on the configuration `v + ω·h + σ_ι W`. Needs injectivity:
+`σ = (0, 0)`, `ε = (0, 1)` gives `1`. Needs `GammaOK` (Duet D, 20 Dec): without it the node is
+false (`TerminalCfgQ_unguarded`, `not_terminalCfgQ_unguarded_zero`). -/
 def TerminalCfgQ (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (q : ℕ) : Prop :=
+  GammaOK b γ →
   ∀ Kmax : ℕ, ∃ c : ℝ, 0 < c ∧ ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∃ C : ℝ, 0 ≤ C ∧
     ∀ K', 1 ≤ K' → K' ≤ Kmax → ∀ Lx : ℕ, ∀ σ : (Fin q → Bool) → ℤ, Function.Injective σ →
     (∀ ι, ((|σ ι| : ℤ) : ℝ) ≤ ((b : ℝ) ^ Lx) ^ ε₀) → ∀ ε : (Fin q → Bool) → ℕ,
     ∀ G : ℕ, 1 ≤ G → ∀ κ : (Fin K' → Bool) → (Fin q → Bool) → ℕ,
       cfgCarry b hb γ Lx K' σ ε G κ ≤ C * ((b : ℝ) ^ Lx) ^ (-c)
+
+/-- the original, unguarded form of `TerminalCfgQ` (no condition on `γ`). FALSE at `γ = 0`
+(`IntMCQD_Counter.not_terminalCfgQ_unguarded_zero`); kept on record only. -/
+def TerminalCfgQ_unguarded (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (q : ℕ) : Prop :=
+  ∀ Kmax : ℕ, ∃ c : ℝ, 0 < c ∧ ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∃ C : ℝ, 0 ≤ C ∧
+    ∀ K', 1 ≤ K' → K' ≤ Kmax → ∀ Lx : ℕ, ∀ σ : (Fin q → Bool) → ℤ, Function.Injective σ →
+    (∀ ι, ((|σ ι| : ℤ) : ℝ) ≤ ((b : ℝ) ^ Lx) ^ ε₀) → ∀ ε : (Fin q → Bool) → ℕ,
+    ∀ G : ℕ, 1 ≤ G → ∀ κ : (Fin K' → Bool) → (Fin q → Bool) → ℕ,
+      cfgCarry b hb γ Lx K' σ ε G κ ≤ C * ((b : ℝ) ^ Lx) ^ (-c)
+
+/-- the fixed node is the unguarded body under `GammaOK` (definitional). -/
+theorem terminalCfgQ_iff (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (q : ℕ) :
+    TerminalCfgQ b hb γ q ↔ (GammaOK b γ → TerminalCfgQ_unguarded b hb γ q) := Iff.rfl
 
 /-- the per-sample terminal functional: all cube dimensions `K' ≤ Kmax`, all carry arrays with
 entries `≤ K' + 1`. -/
@@ -295,9 +319,10 @@ def BlockDelMCQ (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (D q : ℕ) : Prop :=
 /-- the law-average of the d = 2 terminal is power-small in `L` (OPEN; from `TerminalCfgQ` and
 the equidistribution of `MCQ.phiQ` under the sampling law: `phiQ / L` is the fractional part of
 a degree-1 polynomial in `z_0` with leading coefficient `2a₂m²/(QU)`, a base event (3)). The
-saving `c` is chosen before the restriction exponent `ϱ` of `BlockDelMCQ`. -/
+saving `c` is chosen before the restriction exponent `ϱ` of `BlockDelMCQ`. Claimed only for
+generic `γ` (`GammaOK b γ`; Duet D, 20 Dec: at `γ = 0` the terminal is `≥ 1`). -/
 def TermAvgQ (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (q : ℕ) : Prop :=
-  RegimeQU 2 (fun pr => ∀ ℓ : ℝ, 0 < ℓ → ∀ Nmax Kmax : ℕ, ∃ c : ℝ, 0 < c ∧ ∃ η : ℝ, 0 < η ∧
+  GammaOK b γ → RegimeQU 2 (fun pr => ∀ ℓ : ℝ, 0 < ℓ → ∀ Nmax Kmax : ℕ, ∃ c : ℝ, 0 < c ∧ ∃ η : ℝ, 0 < η ∧
     ForPU b 2 pr (fun _ cts => ∃ C : ℝ, 0 ≤ C ∧ ∃ ν0 : ℕ, ∀ ν, ν0 ≤ ν →
       ∀ m : ℕ, ∀ ρ : (Fin q → Bool) → ℤ, FamOK b ν η m ρ →
       ∀ ε : (Fin q → Bool) → ℕ, ∀ N ≤ Nmax, ∀ ms : MSched (cts ν).H N q,
@@ -327,6 +352,7 @@ end H4P.HL.UR.DC.IntMCQ
 
 #print axioms H4P.HL.UR.DC.IntMCQ.MCQ.lawWQ_nonneg
 #print axioms H4P.HL.UR.DC.IntMCQ.MCQ.lawMassQ_le
+#print axioms H4P.HL.UR.DC.IntMCQ.terminalCfgQ_iff
 #print axioms H4P.HL.UR.DC.IntMCQ.cfgCube_nonneg
 #print axioms H4P.HL.UR.DC.IntMCQ.termCfg_nonneg
 #print axioms H4P.HL.UR.DC.IntMCQ.cfgCube_le_termCfg

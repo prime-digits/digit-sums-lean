@@ -1,22 +1,25 @@
 import DigitSums.H4P.HL.UR.CubeBox.IntMCQLow
 
 /-!
-# Duet D (20 Dec), d = 2: `TerminalCfgQ` is FALSE as stated without a condition on `γ`
+# Duet D (20 Dec), d = 2: `TerminalCfgQ` was FALSE as stated without a condition on `γ`
 
-`TerminalCfgQ b hb γ q` (`IntMCQLow`) carries no hypothesis on `γ`. For `γ = 0` the digit
+The original `TerminalCfgQ b hb γ q` (`IntMCQLow`) carried no hypothesis on `γ`; that form is kept
+on record as `TerminalCfgQ_unguarded`, and the spec node `TerminalCfgQ` (and `TermAvgQ`) now carry
+`GammaOK b γ` (D3, 20 Dec). For `γ = 0` the digit
 function `f(v) = e(γ s_b(v))` is `≡ 1`, so `cfgCube = 1` for every configuration and
 `cfgCarry = 1` for every grid, while the node claims `cfgCarry ≤ C L^{-c}` for all `Lx`.
 
 * `cfgCube_gamma_zero`, `cfgCarry_gamma_zero` (PROVED): both equal `1` at `γ = 0`.
-* **`not_terminalCfgQ_zero : ¬ TerminalCfgQ b hb 0 q`** (PROVED, every `b ≥ 2`, every `q`).
+* **`not_terminalCfgQ_unguarded_zero : ¬ TerminalCfgQ_unguarded b hb 0 q`** (PROVED, every
+  `b ≥ 2`, every `q`).
 
 Numerically (`d1220-scripts/mcqd_cfg_check.py`, Part A) the node also fails for every `γ` with
 `(b - 1) γ ∈ ℤ` (e.g. `b = 3, γ = 1/2`: `cfgCarry ≈ 0.5`; `b = 5, γ = 1/4`: `≈ 0.67`), since then
 `f(v) = e(γ v)` up to wrap-around. The same holds for `TermAvgQ` (it bounds a law average of
-`termCfg ≥ cfgCube`). **Fix**: add the hypothesis `∀ z : ℤ, ((b : ℝ) - 1) * γ ≠ z` (as in
-`IntMCD.mcSingle_deg3_holds` and `H4.terminal_uniform`); see `IntMCQD_Term`.
-`MCSingle` itself fails for `γ = 0` (the sum of `e(R(x))` with `R = 0` is `X`), so
-`mcSingleQ_of_open` is not wrong, only its open node `TermAvgQ` is unprovable for such `γ`.
+`termCfg ≥ cfgCube`). **Fix** (now in the spec, `IntMCQLow`): the hypothesis
+`GammaOK b γ := ∀ z : ℤ, ((b : ℝ) - 1) * γ ≠ z` (as in `IntMCD.mcSingle_deg3_holds` and
+`H4.terminal_uniform`) on `TerminalCfgQ`, `TermAvgQ`, and hence on `mcSingleQ_of_open`.
+`MCSingle` itself fails for `γ = 0` (the sum of `e(R(x))` with `R = 0` is `X`).
 -/
 
 open Finset
@@ -55,8 +58,10 @@ theorem cfgCarry_gamma_zero (b : ℕ) (hb : 2 ≤ b) (Lx K' : ℕ) {q : ℕ}
     exact_mod_cast this.ne'
   exact inv_mul_cancel₀ this
 
-/-- **PROVED: `TerminalCfgQ` is false at `γ = 0`** (every base `b ≥ 2`, every `q`). -/
-theorem not_terminalCfgQ_zero (b : ℕ) (hb : 2 ≤ b) (q : ℕ) : ¬ TerminalCfgQ b hb 0 q := by
+/-- **PROVED: the unguarded `TerminalCfgQ` is false at `γ = 0`** (every base `b ≥ 2`, every `q`).
+-/
+theorem not_terminalCfgQ_unguarded_zero (b : ℕ) (hb : 2 ≤ b) (q : ℕ) :
+    ¬ TerminalCfgQ_unguarded b hb 0 q := by
   intro h
   obtain ⟨c, hc, ε₀, hε₀, C, hC, H⟩ := h 1
   set K0 : ℝ := (Fintype.card (Fin q → Bool) : ℝ)
@@ -95,4 +100,4 @@ end H4P.HL.UR.DC.IntMCQ
 
 #print axioms H4P.HL.UR.DC.IntMCQ.cfgCube_gamma_zero
 #print axioms H4P.HL.UR.DC.IntMCQ.cfgCarry_gamma_zero
-#print axioms H4P.HL.UR.DC.IntMCQ.not_terminalCfgQ_zero
+#print axioms H4P.HL.UR.DC.IntMCQ.not_terminalCfgQ_unguarded_zero

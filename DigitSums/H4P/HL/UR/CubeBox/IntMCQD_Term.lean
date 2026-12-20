@@ -20,9 +20,11 @@ Here (no `sorry`):
   `‖Π_ι conj^{ε_ι} f(· + ⌊σ_ι φ⌋ + c_ι)‖_{U^k}^{2^k}` is `≤ C L^{-c}` (`2 ≤ k ≤ Kmax + 1`);
 * **`terminalCfgQ_of_labelGowers : LabelGowersQ → TerminalCfgQ`** (PROVED; power mean over the
   grid, exponent `p = 2^{Kmax+2}`);
-* the `γ`-guarded forms (`TerminalCfgQ` is false at `γ = 0`, `IntMCQD_Counter`):
-  `TerminalCfgQγ`, `LabelGowersQγ`, `TermAvgQγ`, `terminalCfgQγ_of_labelGowersγ`, and
-  `mcSingleQ_of_openγ` (the d = 2 assembly with the guarded terminal node).
+* `LabelGowersQγ` (the generic-`γ` form) and `terminalCfgQ_of_labelGowersγ`. Since D3 (20 Dec) the
+  spec nodes `TerminalCfgQ`, `TermAvgQ` themselves carry `GammaOK b γ` (`IntMCQLow`; the unguarded
+  form is false at `γ = 0`, `IntMCQD_Counter`), so the D2 guarded copies `TerminalCfgQγ`,
+  `TermAvgQγ` and `mcSingleQ_of_openγ` were removed in favour of `TerminalCfgQ`, `TermAvgQ` and
+  `mcSingleQ_of_open`.
 -/
 
 open Finset Polynomial
@@ -234,7 +236,7 @@ theorem cfgCarry_pow_le (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (Lx K' : ℕ) {q : �
 /-- **PROVED**: `LabelGowersQ → TerminalCfgQ`. -/
 theorem terminalCfgQ_of_labelGowers (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (q : ℕ)
     (h : LabelGowersQ b hb γ q) : TerminalCfgQ b hb γ q := by
-  intro Kmax
+  intro _ Kmax
   obtain ⟨c, hc, ε₀, hε₀, C, hC, H⟩ := h Kmax
   set p : ℕ := 2 ^ (Kmax + 2) with hp
   have hp0 : (0 : ℝ) < p := by positivity
@@ -260,35 +262,16 @@ theorem terminalCfgQ_of_labelGowers (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (q : ℕ
         congr 2
         ring
 
-/-! ### The `γ`-guarded forms (the fix of `IntMCQD_Counter`) -/
-
-/-- the generic-`γ` condition of `H4.terminal_uniform` / `IntMCD.mcSingle_deg3_holds`. -/
-def GammaOK (b : ℕ) (γ : ℝ) : Prop := ∀ z : ℤ, ((b : ℝ) - 1) * γ ≠ z
-
-/-- `TerminalCfgQ`, claimed only for generic `γ` (the corrected node). -/
-def TerminalCfgQγ (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (q : ℕ) : Prop :=
-  GammaOK b γ → TerminalCfgQ b hb γ q
+/-! ### The generic-`γ` form of `LabelGowersQ` (`GammaOK` is in `IntMCQLow`) -/
 
 /-- `LabelGowersQ`, claimed only for generic `γ`. -/
 def LabelGowersQγ (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (q : ℕ) : Prop :=
   GammaOK b γ → LabelGowersQ b hb γ q
 
-/-- `TermAvgQ`, claimed only for generic `γ` (the corrected node). -/
-def TermAvgQγ (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (q : ℕ) : Prop :=
-  GammaOK b γ → TermAvgQ b hb γ q
-
-theorem terminalCfgQγ_of_labelGowersγ (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (q : ℕ)
-    (h : LabelGowersQγ b hb γ q) : TerminalCfgQγ b hb γ q :=
-  fun hγ => terminalCfgQ_of_labelGowers b hb γ q (h hγ)
-
-/-- **App. G, d = 2 assembly with the corrected terminal node** (PROVED, conditional on
-`HighMCQ`, `Eq9MCQ`, `BlockDelMCQ`, `TermAvgQγ`; generic `γ` as for `d ≥ 3`). -/
-theorem mcSingleQ_of_openγ (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (hγ : GammaOK b γ) (q : ℕ)
-    (hH : HighMCQ b γ 1 q) (h9 : Eq9MCQ b q) (hbd : BlockDelMCQ b hb γ 1 q)
-    (hta : TermAvgQγ b hb γ q) :
-    ∃ u₀ : ℝ, 0 < u₀ ∧ ∃ c : ℝ, 0 < c ∧ ∃ η : ℝ, 0 < η ∧
-      ∀ P : ℤ[X], P.natDegree = 2 → 0 < P.leadingCoeff → MCSingle b P γ q u₀ c η :=
-  mcSingleQ_of_low b hb γ q (samplingMCQ_holds b hb γ 1 q) hH h9 hbd (hta hγ)
+/-- **PROVED**: `LabelGowersQγ → TerminalCfgQ` (the spec node, guarded by `GammaOK`). -/
+theorem terminalCfgQ_of_labelGowersγ (b : ℕ) (hb : 2 ≤ b) (γ : ℝ) (q : ℕ)
+    (h : LabelGowersQγ b hb γ q) : TerminalCfgQ b hb γ q :=
+  fun hγ => terminalCfgQ_of_labelGowers b hb γ q (h hγ) hγ
 
 end H4P.HL.UR.DC.IntMCQ
 
@@ -299,5 +282,4 @@ end H4P.HL.UR.DC.IntMCQ
 #print axioms H4P.HL.UR.DC.IntMCQ.cfgCube_pow_le
 #print axioms H4P.HL.UR.DC.IntMCQ.cfgCarry_pow_le
 #print axioms H4P.HL.UR.DC.IntMCQ.terminalCfgQ_of_labelGowers
-#print axioms H4P.HL.UR.DC.IntMCQ.terminalCfgQγ_of_labelGowersγ
-#print axioms H4P.HL.UR.DC.IntMCQ.mcSingleQ_of_openγ
+#print axioms H4P.HL.UR.DC.IntMCQ.terminalCfgQ_of_labelGowersγ
