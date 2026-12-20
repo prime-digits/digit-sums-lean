@@ -1,0 +1,62 @@
+chunk1 (100 mods) import clash -> split 50 + 50: already contains 'SpecB1B5.inBinaryCell'
+chunk2 (50 mods) import clash -> split 25 + 25: already contains 'SpecB1B5.inBinaryCell'
+chunk3 (25 mods) import clash -> split 13 + 12: already contains 'SpecB1B5.inBinaryCell'
+chunk4 (13 mods) PASS rc=0 6s [AUDIT modules=373 constants=19741]
+chunk5 (12 mods) PASS rc=0 3s [AUDIT modules=106 constants=4030]
+chunk6 (25 mods) PASS rc=0 3s [AUDIT modules=54 constants=1702]
+chunk7 (50 mods) PASS rc=0 3s [AUDIT modules=162 constants=5575]
+chunk8 (100 mods) PASS rc=0 3s [AUDIT modules=150 constants=5166]
+chunk9 (100 mods) PASS rc=0 4s [AUDIT modules=217 constants=9275]
+chunk10 (100 mods) import clash -> split 50 + 50: already contains 'H4.Int.ForBands'
+chunk11 (50 mods) PASS rc=0 4s [AUDIT modules=231 constants=13822]
+chunk12 (50 mods) import clash -> split 25 + 25: already contains 'H4.Int.ForBands'
+chunk13 (25 mods) import clash -> split 13 + 12: already contains 'H4.Int.ForBands'
+chunk14 (13 mods) import clash -> split 7 + 6: already contains 'H4.Int.ForBands'
+chunk15 (7 mods) PASS rc=0 3s [AUDIT modules=12 constants=318]
+chunk16 (6 mods) import clash -> split 3 + 3: already contains 'H4.Int.ForBands'
+chunk17 (3 mods) import clash -> split 2 + 1: already contains 'H4.Int.ForBands'
+chunk18 (2 mods) PASS rc=0 3s [AUDIT modules=33 constants=3408]
+chunk19 (1 mods) PASS rc=0 4s [AUDIT modules=13 constants=667]
+chunk20 (3 mods) import clash -> split 2 + 1: already contains 'H4.Int.ForBands'
+chunk21 (2 mods) import clash -> split 1 + 1: already contains 'H4.Int.ForBands'
+chunk22 (1 mods) PASS rc=0 3s [AUDIT modules=33 constants=3397]
+chunk23 (1 mods) PASS rc=0 3s [AUDIT modules=12 constants=649]
+chunk24 (1 mods) PASS rc=0 3s [AUDIT modules=22 constants=1209]
+chunk25 (12 mods) import clash -> split 6 + 6: already contains 'H4.Int.ForBands'
+chunk26 (6 mods) PASS rc=0 3s [AUDIT modules=32 constants=2353]
+chunk27 (6 mods) import clash -> split 3 + 3: already contains 'H4.Int.ForBands'
+chunk28 (3 mods) PASS rc=0 3s [AUDIT modules=16 constants=721]
+chunk29 (3 mods) import clash -> split 2 + 1: already contains 'H4.Int.ForBands'
+chunk30 (2 mods) import clash -> split 1 + 1: already contains 'H4.Int.ForBands'
+chunk31 (1 mods) PASS rc=0 3s [AUDIT modules=14 constants=767]
+chunk32 (1 mods) PASS rc=0 3s [AUDIT modules=42 constants=3890]
+chunk33 (1 mods) PASS rc=0 4s [AUDIT modules=42 constants=4080]
+chunk34 (25 mods) PASS rc=0 3s [AUDIT modules=74 constants=6810]
+chunk35 (100 mods) import clash -> split 50 + 50: already contains 'H4.Int.ForBands'
+chunk36 (50 mods) import clash -> split 25 + 25: already contains 'H4.Int.ForBands'
+chunk37 (25 mods) import clash -> split 13 + 12: already contains 'H4.Int.ForBands'
+chunk38 (13 mods) PASS rc=0 3s [AUDIT modules=57 constants=5015]
+chunk39 (12 mods) import clash -> split 6 + 6: already contains 'H4.Int.ForBands'
+chunk40 (6 mods) PASS rc=0 3s [AUDIT modules=38 constants=3543]
+chunk41 (6 mods) import clash -> split 3 + 3: already contains 'H4.Int.ForBands'
+chunk42 (3 mods) import clash -> split 2 + 1: already contains 'H4.Int.ForBands'
+chunk43 (2 mods) import clash -> split 1 + 1: already contains 'H4.Int.ForBands'
+chunk44 (1 mods) PASS rc=0 3s [AUDIT modules=11 constants=596]
+chunk45 (1 mods) PASS rc=0 3s [AUDIT modules=45 constants=3887]
+chunk46 (1 mods) PASS rc=0 3s [AUDIT modules=5 constants=114]
+chunk47 (3 mods) PASS rc=0 3s [AUDIT modules=15 constants=839]
+chunk48 (25 mods) PASS rc=0 3s [AUDIT modules=118 constants=8489]
+chunk49 (50 mods) PASS rc=0 3s [AUDIT modules=161 constants=10030]
+chunk50 (100 mods) PASS rc=0 2s [AUDIT modules=144 constants=4409]
+chunk51 (100 mods) PASS rc=0 4s [AUDIT modules=251 constants=8473]
+chunk52 (100 mods) PASS rc=0 3s [AUDIT modules=424 constants=21762]
+chunk53 (100 mods) PASS rc=0 3s [AUDIT modules=402 constants=20037]
+chunk54 (100 mods) PASS rc=0 3s [AUDIT modules=274 constants=13445]
+chunk55 (100 mods) PASS rc=0 3s [AUDIT modules=345 constants=16474]
+chunk56 (78 mods) PASS rc=0 3s [AUDIT modules=490 constants=23446]
+---
+modules listed: 1178, chunks run: 34, work dir: /tmp/audit_nosorry.462
+root namespaces seen:  B1B5Algebra B7FourierSplit BoundingSieve ColumnCS ContDiffBump DigitSums DirichletCharacter H4 H4L H4P Option Q11602 Q11602Fejer Q11602Gowers SpecB7LargeBase ZMod «commandaudit_axioms_» 
+accepted KNOWN-CONDITIONAL (--allow-known): 28
+declared Spec stubs met: 50 (of 78 entries in allowed+known lists)
+AUDIT-ALL PASS
