@@ -373,3 +373,12 @@ import DigitSums.QadicInjectivity
 import DigitSums.S010Type2SixConditions
 import DigitSums.S010PeelingLemma
 import DigitSums.Q133ExponentArithmetic
+
+-- gate 1221a: new modules (Q12888, Q12951-12954)
+import DigitSums.H4P.SpecD5.LMS_OneStep
+import DigitSums.H4P.SpecD5.LMS_SupDecay
+import DigitSums.H4P.SpecD5.LMS_Kernel
+import DigitSums.H4P.SpecD5.LMS_KernelWindow
+import DigitSums.H4P.SpecD5.N310_Holder3
+import DigitSums.H4P.SpecD5.N311_Exponents
+import DigitSums.H4P.SpecD5.TIB_Final
