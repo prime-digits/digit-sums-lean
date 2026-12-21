@@ -1,0 +1,30 @@
+# GATE-1221c (lean/gate-1221c, from lean/gate-1221b 5231c8b20)
+
+Build: `lake build` in `proj/` rc 0, "Build completed successfully (20461 jobs)" (log: logs1c/build.log.gz; first attempt failed only on a name clash, see K3Alg below).
+Rule 2: 0 sorry in every brought-in module (the only `sorry` warnings in the build are the frozen Spec files H1/Spec, H4/Spec, H4P/SpecHL: 5+3+10, unchanged).
+Rule 3: `logs1c/AuditGate1c.lean`: 281 theorems in the 57 new/changed modules, 0 with non-standard axioms (all [propext, Classical.choice, Quot.sound]); rows in logs1c/audit.tsv. No new `axiom` declarations (grep `^axiom`: 0).
+Rule 4: every .lean file of gate-1221b is byte-identical here except proj/DigitSums.lean (registry: 57 import lines added) and proj/DigitSums/H1/D1220/B3PCFStruct2.lean (Q13120's version, one extra conjunct `l+1 <= p.2` on digit factors; strictly stronger, all dependents rebuilt). No Spec file changed.
+
+| Module group (proj/DigitSums/...) | Source branch @ commit | Files / thms | Headline theorems | Named hypotheses | Serves |
+|---|---|---|---|---|---|
+| H4P/SpecD5/N36_{Cover,Final,Node,Prim}, S3_{Arc3,Arc3b,Arc3c,ArcBridge,ArcI,Final,FinalCond,Phi,Reduce,RestII,RestIII,RestStmt,SamplingBridge} (18) | Q13168 @ 262afbb15 (contains Q13144 @ 37143541f: its 4 N36 files are byte-identical to Q13168's; contains Q13143's S3 work) | 18 | `H4P.SpecD5.LMS.S3.lms_all_scales_of_inputs : Spec_thm_lms_all_scales`; step3RestII (eq:arc-ii, C4=3504), step3RestIII (eq:arc-iii); selberg_window_of_inputs | DigitSums.Inputs.GRH, Lit_Dav00_Ch20_psi_GRH, Lit_Dav00_Ch16_17_19_explicit (nothing else; Dav00 chapter numbers unconfirmed) | Paper 4 thm:lms-all-scales |
+| H4P/SpecD5/SublatCarry{Contr,Final} | Q13145 @ 2a68acc61 | 2 | `H4P.SpecD5.spec_thm_carry_contraction : Spec_thm_carry_contraction` (frozen v8.1.1 statement, all three clauses) | none | Paper 4 thm:carry-contraction |
+| H4P/SpecD5/K3Alg | Q12910 @ 876f8bd70 (namespace changed to H4P.SpecD5.K3Alg: `Ek` clashed with AppM) | 1 | Ck_le_BDG, Ck_eq_BDG_three, Ck_eq_BDG_of_ge7, betaK'_lt_one_iff (algebraic part of thm:k3-dual-axis) | none | Paper 4 thm:k3-dual-axis (partial; Spec not discharged) |
+| H4P/SpecD5/AppM_{Decouple,ShortArith} | Q12913 @ 706c0b738 | 2 | decoupling count lemma; cor:quad-type2-short exponent bookkeeping | none (AppM spec Spec_cor_quad_type2_short only mentioned) | Paper 4 cor:quad-type2-short (partial) |
+| H4P/HL/UR/CubeBox/DualIns4_{ExtQU,FejerPi,FejerSched,T9sep,T9sepDef} | Q12955 @ 2a12afbb9, Q12956 @ 66c38e483, Q12999 @ ce7b5231b (FejerSched needs Q12956's FejerPi) | 5 | uniformExt_ct(_mean), fejer phase/sched bounds, T9sep value dichotomy | none | Paper 4 rows 1.3/1.4/4.1 (partial, still reduced to BlockDelExtQ0All) |
+| H1/D1220/B3PCF{Assem,Assem2,Core,Core2,FejA-FejG,Glue,Glue2,Glue3,Jump,NodeA-NodeE} + B3PCFStruct2 (changed) (22) | Q13120 @ dadddcb93 (files taken from notes/duet/lean-E-1219/tree/... into proj) | 22 | PCF-2 `fac_exact`, PCF-3 `fej_factor`, PCF-7 `pcf_approx`, `pcf_core`, `D1220.B3.node_pcfejer_of_jump : Node_PCJump b r C0 -> Node_PCFejer b r C0` | Node_PCJump (residual, PCF-6), Node_PCFejer, Node_CellTriv | Paper 1 (b3) |
+| H1/Q13119/{Check,Nodes,SepElem,SepSup,SepSupport,SepTele,Spec,SupNorm,Tree} | Q13119 @ 15919db7f (run ended; WIP, contains its own frozen Specs of thm:twofifths, thm:separated-blocks, thm:band-real, cor:dense-real v7.1) | 9 | 2-adic support/heights, telescoping, one-level tree weight <= sqrt b | Lit_LengU3_NoExc (named in Spec.lean) | Paper 1 (separated blocks, two-fifths) |
+
+## Left out / not separately merged
+- Q13144: contained in Q13168 (N36_{Cover,Final,Node,Prim} byte-identical; rest already in gate-1221b via Q13044). Q13143's private clone not consulted; Q13168 carries its S3 modules and the final theorem.
+- Q12909: its Sublat* modules have the same names as gate-1221b's Q13048 versions (all differ except SublatWrap, which is identical); Q13048 proves Spec_lem_sublattice_l1 unconditionally, Q12909 only from a hypothesis. Superseded; not merged (a namespace-renamed merge would add nothing).
+- Q12957 (IntPQUniformBlockExt, ExtGlue), Q12960 (PrimitiveReduction), Q12961 (VaughanFsm): byte-identical to modules already in gate-1221b (via Q12983, Q13050).
+- Q13120 `lean-chk.sh`, `lean-lc.sh`: build scripts, not modules.
+- No candidate branch was skipped as live: `pgrep -fl claude-Q` showed only claude-Q13191 (not a candidate) and this run.
+
+## Spec counts (ledgers: notes/duet/lean-E-1219/LEAN-SPEC.tsv, lean-D-1220/LEAN-SPEC-D5.tsv, HANDOFF-D.md; last gated counts GATE-E10 / D7)
+- Paper 1: 19/33 specs discharged (PROVED or PROVED-FROM-LIT), unchanged by this gate. No Paper 1 spec row closes in gate-1221b or -1221c; Node_PCSubcaseB, StructDecomp d=3 (Q13089) and Node_PCFejer <= Node_PCJump are reductions inside open rows 1.2 (b2)/(b3).
+- Paper 4: original 17 specs: 14/17 discharged, unchanged (open: thm:ur-uniform, cor:prime-tuples, lem:dual-insert; all reduced to BlockDelExtQ0All, DualIns4 modules above are partial progress).
+- Paper 4 v8 rows (LEAN-SPEC-D5.tsv, 12 rows): 5/12 discharged: thm:window-autocorr, thm:short-typeI (D7); lem:sublattice-l1 (gate-1221b, Q13048, unconditional); thm:carry-contraction (this gate, Q13145, unconditional); thm:lms-all-scales (this gate, Q13168; PROVED-FROM-LIT: Inputs.GRH + two Dav00 Lit statements).
+- Specs still open. Paper 1 (14 of 33, per HANDOFF-D section 3 grouping): 1.1 covering P2, 1.2 (a), (b1), (b2), (b3), (b4)/(b5), (b7), 1.4 uncond-twosided, 1.5 real-quad, 4.2, 4.3, 4.4 struct-decomp, 5.3, 5.4, 7.2 (b)(c), 7.3 (b), A.1, C.1, C.2 (the ledger groups sub-parts; the exact 14 are the REDUCED/PARTIAL/OPEN rows of LEAN-SPEC.tsv minus those closed). Paper 4 original: ur-uniform, prime-tuples, dual-insert. Paper 4 v8: cor:typeI-bilinear, prop:certified, thm:joint, thm:joint-headline, thm:k3-dual-axis, thm:quad-type2, cor:quad-type2-short.
+- Caveat: the Paper 1 / Paper 4 totals are inherited from the D/E ledgers, not recomputed from a registry file; this gate changed only the Paper 4 v8 rows.
