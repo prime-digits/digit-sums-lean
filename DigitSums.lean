@@ -618,3 +618,9 @@ import DigitSums.H1.SH.MellinGR1Half6
 import DigitSums.H1.SH.MellinGR1Half7
 import DigitSums.H1.SH.MellinGR1Half8
 import DigitSums.H1.SH.MellinGR1Half9
+import DigitSums.H4.Q13261.FKGen7
+import DigitSums.H4.Q13261.FKGen8
+import DigitSums.H4.Q13261.FKPartII
+import DigitSums.H4.Q13261.FKAudit
+import DigitSums.H4.Q13261.FKAudit2
+import DigitSums.H4.Q13261.FKAudit3
