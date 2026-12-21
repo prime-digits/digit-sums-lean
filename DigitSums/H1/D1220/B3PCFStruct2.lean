@@ -139,12 +139,13 @@ theorem eval_struct2 (b n l : ℕ) (hb : 0 < b) (f : TwCyl) (hr : 1 ≤ f.r0)
     ∃ fs : List (Prof2 × ℕ), (∀ p ∈ fs, l ≤ p.2 ∧ p.2 ≤ n - l) ∧
       fs.length ≤ f.pres.card + 2 * f.runs.length ∧
       (∀ p ∈ fs, ∀ w, p.1 = .saw w → |w| ≤ 1) ∧
+      (∀ p ∈ fs, ∀ c, p.1 = .digit c → l + 1 ≤ p.2) ∧
       ∀ m : ℕ, m / b ^ (n - l) = f.top → m % b ^ l = f.rz →
         f.eval b n l m = ep (theta0 b f.r0 f.runs * m) *
           (fs.map fun p => facFn2 b f.r0 p.1 ((m : ℝ) / ((f.r0 : ℝ) * (b : ℝ) ^ p.2))).prod := by
   have hr0 : (0 : ℝ) < f.r0 := by exact_mod_cast hr
   refine ⟨(f.pres.toList.map fun i => (Prof2.digit (f.pval i), i + 1)) ++
-      f.runs.flatMap (runFacs2 b f.r0), ?_, ?_, ?_, ?_⟩
+      f.runs.flatMap (runFacs2 b f.r0), ?_, ?_, ?_, ?_, ?_⟩
   · intro p hp
     rcases List.mem_append.mp hp with h | h
     · obtain ⟨i, hi, rfl⟩ := List.mem_map.mp h
@@ -179,6 +180,15 @@ theorem eval_struct2 (b n l : ℕ) (hb : 0 < b) (f : TwCyl) (hr : 1 ≤ f.r0)
         rw [abs_div, abs_neg, abs_of_nonneg h0', abs_of_pos hr0, div_le_one hr0]
         exact h1'.le
       · simp at hw
+  · intro p hp c hc
+    rcases List.mem_append.mp hp with h | h
+    · obtain ⟨i, hi, rfl⟩ := List.mem_map.mp h
+      have := hpres i (Finset.mem_toList.mp hi)
+      simp only
+      omega
+    · obtain ⟨x, hx, hpx⟩ := List.mem_flatMap.mp h
+      simp only [runFacs2, List.mem_cons, List.not_mem_nil, or_false] at hpx
+      rcases hpx with rfl | rfl <;> simp at hc
   · intro m h1 h2
     rw [List.map_append, List.prod_append, ← mul_assoc, mul_comm (ep _), mul_assoc,
       runs_prod2 b f.r0 m hb hr f.runs (fun x hx => (hruns x hx).2.1.le)]
