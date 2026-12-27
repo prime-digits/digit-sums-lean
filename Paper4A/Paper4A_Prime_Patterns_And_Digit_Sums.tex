@@ -53,13 +53,13 @@
 
 \title{Prime values of polynomial patterns of every fixed length at steps above the cube-root scale, with digit-sum conditions}
 \author{Martin Miller}
-\date{26 December 2026}
+\date{27 December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We prove that every fixed polynomial pattern $n+P_1(\mathbf m),\dots,n+P_k(\mathbf m)$ takes simultaneous prime values with the frequency predicted by Hardy and Littlewood, with relative error $O(\exp(-(\log X)^c))$, when $n\asymp X$ and the steps $\mathbf m\in[M]^r$ satisfy $M^e\ge X^{1/3+\eta}$ and $M^d\le CX$, where $e$ is the least degree of a difference $P_i-P_j$ and $d$ the largest degree. The number of polynomials, their degrees and the number of step variables are arbitrary, and no unproved hypothesis is used. This includes the progressions $(n,n+a_1m^d,\dots,n+a_km^d)$ of every length for $X^{1/(3d)+\eps}\le m\le X^{1/d-\eps}$. The proof rests on Gowers uniformity of the primes, with a rate, in almost all intervals of length $X^{1/3+\eta}$. We add base-$b$ digit-sum conditions on one entry and on the steps, or on two entries, and we obtain the same error term for the triples $(n,n+am,n+bm^d)$, $d\le7$, and $(n,n+am^2,n+bm^d)$, $3\le d\le14$, whose lowest difference is far below $X^{1/3}$. Two covering theorems give prime counts with digit-sum conditions at every entry, with error $O((\log X)^{-A})$, for further short patterns (at every power scale under the Riemann hypothesis for Dirichlet $L$-functions~\cite{Alp26}), together with the power-saving estimates for digit sums of polynomials on which they rest.
+We prove that every fixed polynomial pattern $n+P_1(\mathbf m),\dots,n+P_k(\mathbf m)$ takes simultaneous prime values with the frequency predicted by Hardy and Littlewood, with relative error $O(\exp(-(\log X)^c))$, when $n\asymp X$ and the steps $\mathbf m\in[M]^r$ satisfy $M^e\ge X^{1/3+\eta}$ and $M^d\le CX$, where $e$ is the least degree of a difference $P_i-P_j$ and $d$ the largest degree. The number of polynomials, their degrees and the number of step variables are arbitrary, and no unproved hypothesis is used. This includes the progressions $(n,n+a_1m^d,\dots,n+a_km^d)$ of every length for $m\le M$ with $X^{1/(3d)+\eps}\le M\le X^{1/d-\eps}$. The proof rests on Gowers uniformity of the primes, with a rate, in almost all intervals of length $X^{1/3+\eta}$. We add base-$b$ digit-sum conditions on one entry and on the steps, or on two entries, and we obtain the same error term for the triples $(n,n+am,n+bm^d)$, $d\le7$, and $(n,n+am^2,n+bm^d)$, $3\le d\le14$, whose lowest difference is far below $X^{1/3}$. Two covering theorems give prime counts with digit-sum conditions at every entry, with error $O((\log X)^{-A})$, for further short patterns (at every power scale under the Riemann hypothesis for Dirichlet $L$-functions~\cite{Alp26}), together with the power-saving estimates for digit sums of polynomials on which they rest.
 \end{abstract}
 
 \section{Introduction and main results}\label{sec:intro}
@@ -68,9 +68,9 @@ Let $X$ be large and let $P_1,\dots,P_k$ be fixed integer polynomials in step va
 \[
  n+P_1(\mathbf m),\quad\dots,\quad n+P_k(\mathbf m)
 \]
-are prime. The main result of this paper (Theorem~\ref{thm:A-every-length}) is that this count has the size predicted by Hardy and Littlewood, with relative error $O(\exp(-(\log X)^c))$, for every fixed number $k$ of polynomials, of any degrees and in any number of step variables, as soon as the steps are long enough that every difference $P_i(\mathbf m)-P_j(\mathbf m)$ has size at least $X^{1/3+\eta}$ and no larger than a constant times $X$. No unproved hypothesis is used. For comparison, Tao and Ziegler~\cite{TZ18} proved the asymptotic without a rate when the differences are slightly shorter than $X$, and Matthiesen, Ter\"av\"ainen and Wang~\cite{MTW26} obtained the error $O_A((\log X)^{-A})$ for one step variable when all differences have the full size $X$. Here the differences may be as short as $X^{1/3+\eta}$, the error is smaller than every power of $\log X$, and the main term is taken over the exact region cut out by the pattern.
+are prime. The main result of this paper (Theorem~\ref{thm:A-every-length}) is that this count has the size predicted by Hardy and Littlewood, with relative error $O(\exp(-(\log X)^c))$, for every fixed number $k$ of polynomials, of any degrees and in any number of step variables, as soon as the steps are long enough that every difference $P_i(\mathbf m)-P_j(\mathbf m)$ has size at least $X^{1/3+\eta}$ and no larger than a constant times $X$. No unproved hypothesis is used. For comparison, Tao and Ziegler~\cite{TZ18} proved the asymptotic without a rate when the differences are slightly shorter than $X$, and Matthiesen, Ter\"av\"ainen and Wang~\cite{MTW26} obtained the error $O_A((\log X)^{-A})$ for one step variable at the full scale $M\asymp X^{1/d}$ (where the largest shifts have size $X$). Here the differences may be as short as $X^{1/3+\eta}$, the error is smaller than every power of $\log X$, and the main term is taken over the exact region cut out by the pattern.
 
-A case to keep in mind is the progression $(n,n+a_1m^d,\dots,n+a_km^d)$ with the short step $X^{1/(3d)+\eps}\le m\le X^{1/d-\eps}$. For three terms it has complexity one and can be treated by Fourier analysis (Theorem~\ref{thm:equal-degree-37}). From four terms on, quadratic phases obstruct that approach, and the count requires Gowers uniformity of the primes of every order in intervals of length $X^{1/3+\eta}$, with a rate. That is the engine of the proof: outside a set of $O(X\exp(-(\log X)^\sigma))$ starts $x\in[X,2X]$, the von Mangoldt function differs from its sieve model by at most $\exp(-(\log X)^\sigma)$ in the $U^s$-norm of the interval $(x,x+H]$, for every fixed $s$ and every $X^{1/3+\eta}\le H\le X^{1-\eta}$ (Corollary~\ref{N-UN:T2}). This makes quantitative, at the same exponent $1/3$, the qualitative theorem of Matom\"aki, Radziwi\l\l, Shao, Tao and Ter\"av\"ainen~\cite{MRSTT}; the point is that the nilmanifolds are allowed dimension up to a power of $\log X$ while all losses stay polynomial in the dimension. Two further theorems add base-$b$ digit-sum conditions to these patterns (Theorem~\ref{thm:B-digits}) and give the same quality of error for triples $(n,n+am,n+bm^d)$ and $(n,n+am^2,n+bm^d)$ whose lowest difference is far below $X^{1/3}$ (Theorem~\ref{thm:C-triples}).
+A case to keep in mind is the progression $(n,n+a_1m^d,\dots,n+a_km^d)$ with $m\le M$ in the short range $X^{1/(3d)+\eps}\le M\le X^{1/d-\eps}$. For three terms it has complexity one and can be treated by Fourier analysis (Theorem~\ref{thm:equal-degree-37}). From four terms on, quadratic phases obstruct that approach, and the count requires Gowers uniformity of the primes of every order in intervals of length $X^{1/3+\eta}$, with a rate. That is the engine of the proof: outside a set of $O(X\exp(-(\log X)^\sigma))$ starts $x\in[X,2X]$, the von Mangoldt function differs from its sieve model by at most $\exp(-(\log X)^\sigma)$ in the $U^s$-norm of the interval $(x,x+H]$, for every fixed $s$ and every $X^{1/3+\eta}\le H\le X^{1-\eta}$ (Corollary~\ref{N-UN:T2}). This makes quantitative, at the same exponent $1/3$, the qualitative theorem of Matom\"aki, Radziwi\l\l, Shao, Tao and Ter\"av\"ainen~\cite{MRSTT}; the point is that the nilmanifolds are allowed dimension up to a power of $\log X$ while all losses stay polynomial in the dimension. Two further theorems add base-$b$ digit-sum conditions to these patterns (Theorem~\ref{thm:B-digits}) and give the same quality of error for triples $(n,n+am,n+bm^d)$ and $(n,n+am^2,n+bm^d)$ whose lowest difference is far below $X^{1/3}$ (Theorem~\ref{thm:C-triples}).
 
 \begin{mainthm}[Polynomial prime patterns of every fixed length]\label{thm:A-every-length}
 Fix integers $k,r,d\ge1$ and $1\le e\le d$, reals $\eta>0$ and $C,C'\ge1$, and polynomials $P_1,\dots,P_k\in\Z[m_1,\dots,m_r]$ of degree at most $d$ with $\deg(P_i-P_j)\ge e$ for all $i\ne j$. Let $X\ge3$ and let $M\ge1$ satisfy
@@ -134,10 +134,10 @@ where $\Sfrak_{\mathrm{res}}$ is~\eqref{eq:beta-res} for $(P_1,P_2,P_3)=(0,am,bm
 \]
 where $\Sfrak$ is the product in~\eqref{eq:A-asym} for $(0,am^2,bm^d)$.
 \end{enumerate}
-Both statements hold with $\Lambda'$ in place of $\Lambda$ and use no unproved hypothesis. If $b>0$, or if $|b|M^d<X$, then $|\mathcal D|=|I|\lfloor M\rfloor$.
+Both statements hold with $\Lambda'$ in place of $\Lambda$ and use no unproved hypothesis. If $b>0$, or if $|b|M^d<X$, then $|\mathcal D|=|I|\lfloor M\rfloor$ for $X$ sufficiently large (and for all $X$ if $a>0$).
 \end{mainthm}
 
-In Theorem~\ref{thm:C-triples} the lowest difference has size $M$ or $M^2$, far below $X^{1/3}$, so Theorem~\ref{thm:A-every-length} does not apply; the degree limits $7$ and $14$ come from the exponent $2/15$ in the short-interval prime number theorem of Guth and Maynard~\cite{GM24} (and $5$, $11$ from Huxley's exponent $1/6$~\cite{Hux72}). The patterns of Theorem~\ref{thm:C-triples} with $M\le X^{1/d-\eps}$ are also covered, with digit conditions at all three entries and with error $O_A((\log X)^{-A})$, by Covering Theorem~\ref{ct:patterns}\textup{(B2)(i)} below; what Theorem~\ref{thm:C-triples} adds is the error $O(\exp(-(\log X)^c))$, the range up to $M^d\le CX$ with the main term over the exact region $\mathcal D$ (which matters when $b<0$), arbitrary intervals $I$, and digit moduli not coprime to $b_0-1$. Theorems~\ref{thm:B-digits} and~\ref{thm:C-triples} are proved in Section~\ref{sec:every-length}.
+In Theorem~\ref{thm:C-triples} the lowest difference has size $M$ or $M^2$, far below $X^{1/3}$, so Theorem~\ref{thm:A-every-length} does not apply; the degree limits $7$ and $14$ come from the exponent $2/15$ in the almost-all short-interval prime number theorem from Guth and Maynard's zero-density exponent $30/13$~\cite{GM24} (and $5$, $11$ from Huxley's almost-all exponent $1/6$ and zero-density exponent $12/5$~\cite{Hux72}). The patterns of Theorem~\ref{thm:C-triples} with $M\le X^{1/d-\eps}$ are also covered, with digit conditions at all three entries and with error $O_A((\log X)^{-A})$, by Covering Theorem~\ref{ct:patterns}\textup{(B2)(i)} below; what Theorem~\ref{thm:C-triples} adds is the error $O(\exp(-(\log X)^c))$, the range up to $M^d\le CX$ with the main term over the exact region $\mathcal D$ (which matters when $b<0$), arbitrary intervals $I$, and digit moduli not coprime to $b_0-1$. Theorems~\ref{thm:B-digits} and~\ref{thm:C-triples} are proved in Section~\ref{sec:every-length}.
 
 \subsection*{The covering theorems}
 The remaining results of the paper are organized in two covering theorems. In them, at each entry $y$ of the pattern the base-$b_j$ digit sum $s_{b_j}(Q_j(y))$ of a polynomial $Q_j$ is required to lie in a prescribed residue class $a_j\bmod m_j$ with $(m_j,b_j-1)=1$. Covering Theorem~\ref{ct:patterns} states that, with each prime weighted by its logarithm, the count of such patterns is asymptotic to $\bigl(\prod_jm_j^{-1}\bigr)\Sfrak$ times the number of pairs $(n,\mathbf m)$, where $\Sfrak$ is the Hardy--Littlewood singular series of the pattern: the prime conditions hold with the predicted frequency, and the digit conditions are independent of them and of one another. The shifts are short, of size $X^\theta$ with $\theta<1$. Without any unproved hypothesis it covers multivariate systems whose pairwise differences have size at least $X^{1/3+\eps}$ (at almost every root $x$, or on average over $n$ for weighted-triangular systems); pairs and distinct-degree progressions with step $M\ge X^{2/(15d)+\eps}$; equal-degree progressions $(n,n+a_1m^d,\dots,n+a_km^d)$ for every interval of $n$ of length $\asymp M^d$ with $M\ge X^{5/(8d)+\eps}$, and three-term ones with $M\ge X^{1/(3d)+\eps}$; and power shifts $x,x+h,\dots,x+h^d$ in mean over $h\le H$ for $X^{2/15+\eps}\le H\le X^{1/d}$. Under the Riemann hypothesis for Dirichlet $L$-functions~\cite{Alp26}, pairs, distinct-degree progressions and power shifts are covered at every power scale $M\ge X^\eps$.
@@ -358,7 +358,7 @@ For the local factors we use~\cite{CM06}. We compare with short averages and pai
 Any fixed $n+P_1(\mathbf m),\dots,n+P_k(\mathbf m)$ & $M^e\ge X^{1/3+\eta}$, $M^d\le CX$, no hypothesis & Asymptotic over the exact region, error $O(\exp(-(\log X)^c))$ & Thm.~\ref{thm:A-every-length}, App.~\ref{N-AL}--\ref{N-MI} \\
 Equal-degree $(n,n+a_1m^d,\dots,n+a_km^d)$, every $k$ & $M\in[X^{1/(3d)+\eps},X^{1/d-\eps}]$, no hypothesis & Same, with explicit positive constant & Thm.~\ref{thm:A-every-length} \\
 The same patterns with digit sums & One entry and all steps; two entries if $M^{d_1}\ge X^{1-\sigma_*+\delta}$ & Digit conditions independent, error $O(\exp(-(\log X)^c))$ & Thm.~\ref{thm:B-digits}, \S\ref{sec:every-length} \\
-$(n,n+am,n+bm^d)$, $d\le7$; $(n,n+am^2,n+bm^d)$, $d\le14$ & $M\ge X^{2/15+\eta}$, resp.\ $\max(X^{1/15+\eta},X^{1/(3d)+\eta})$, up to $M^d\le CX$ & Asymptotic over the exact region, error $O(\exp(-(\log X)^c))$ & Thm.~\ref{thm:C-triples}, Prop.~\ref{prop:gm-zd} \\
+$(n,n+am,n+bm^d)$, $d\le7$; $(n,n+am^2,n+bm^d)$, $d\le14$ & $M\ge\max(X^{2/15+\eta},X^{1/(3d)+\eta})$ ($M\ge X^{1/6+\eta}$ for $d=2$), resp.\ $\max(X^{1/15+\eta},X^{1/(3d)+\eta})$, up to $M^d\le CX$ & Asymptotic over the exact region, error $O(\exp(-(\log X)^c))$ & Thm.~\ref{thm:C-triples}, Prop.~\ref{prop:gm-zd} \\
 $d=7$ binary parity tuples & $H=\lfloor X^{1/7}\rfloor$, $h\bmod 210$ admissible, GRH-free & All $256$ parity tuples in $(x,x+h,\dots,x+h^7)$ have frequency $1/256$ for a.e.\ $h$ & Cov.\ Thm.~\ref{ct:patterns}(B3) + Table~\ref{tab:spine-ledger} \\
 Independent-variable stars & $H\in[X^{1/3+\eps},X^{1-\eps}]$, $M_j^{d_j}\asymp H$, GRH-free & $O((\log X)^{-A})$ asymptotic for $(n,n+P_1(\mathbf m_1),\dots,n+P_k(\mathbf m_k))$ + digits & Cov.\ Thm.~\ref{ct:patterns}(A2), Cor.~\ref{cor:short-step-poly-pairs-chains}(1) \\
 $k$-step polynomial chains & $H\in[X^{1/3+\eps},X^{1-\eps}]$, $M_j^{d_j}\asymp H$, GRH-free & $O((\log X)^{-A})$ asymptotic for $(n,n+P_1,\dots,n+\sum_{i=1}^k P_i)$ + digits & Cov.\ Thm.~\ref{ct:patterns}(A2), Cor.~\ref{cor:short-step-poly-pairs-chains}(3) \\
@@ -2364,11 +2364,11 @@ This bounds the bad tuples on the full box with an exponent independent of $P$; 
 \end{proof}
 
 \begin{lemma}[Carry-slot truncation, common measure, and high-digit elimination]\label{lem:shiftcorr-carry-trunc}
-Fix integers $b\ge2$, $d\ge2$, a real $\gamma\in\R$ with $(b-1)\gamma\notin\Z$, and $\tau\in(0,0.01)$. Put $\mu:=0.05$ and $\lambda:=\min(1/(1000d),\tau/100)$. Choose the Haight parameters $(m,E)$ of Lem.~\ref{haight} (depending only on $d$) and the truncation depth $l'=l'(d,\tau)$ large enough that the excluded measure in $[\lambda,2\lambda]$ is $<\lambda/2$, fixing a survivor $\omega=\omega(d,\tau)\in[\lambda,2\lambda]$ and a uniform separation $c_0=c_0(d,\tau)>0$ of $D/\nu$ in \eqref{eq:denom} from $0$, from $r\mu+s$ ($s:=d-r-j$), and (for $s\ge1$) from $r\mu+s-1+\tau$, independent of the refinement $\kappa\ge l'$ and $S$. Then there exist constants $c_1,c_2,c_4,c_4',c_{\mathrm{trunc}},\eta_1,\chi_0>0$, a refinement $\kappa=\kappa(d,\tau)\ge l'$, and integers $H_{\max},M_{\mathrm{diff}},N_{\mathrm{term}}\ge1$, all depending only on $(d,\tau)$—with $\Delta:=2\lambda m^{-\kappa}$ obeying $100d\Delta<c_0$, $H_{\max}:=\lceil 4(d+0.02-1.8)/\Delta\rceil$, $\mathcal K:=(H_{\max}+d+3)^{d+2}$, $1000\mathcal K d\chi_0<c_3(d)$ ($c_3\in(0,0.01)$ as in \S~\ref{high}), $0<c_2<\min(\Delta,c_1/4)$, $\eta_1<\min(c_2,\Delta,c_1,0.0005\tau)$, $\eta_{\iota+1}:=\chi_0^2\eta_\iota$ ($1\le\iota\le H_{\max}$), and
+Fix integers $b\ge2$, $d\ge2$, a real $\gamma\in\R$ with $(b-1)\gamma\notin\Z$, and $\tau\in(0,0.01)$. Put $\mu:=0.05$ and $\lambda:=\min(1/(1000d),\tau/100)$. Choose the Haight parameters $(m,E)$ of Lem.~\ref{haight} (depending only on $d$) and the truncation depth $l'=l'(d,\tau)$ large enough that the excluded measure in $[\lambda,2\lambda]$ is $<\lambda/2$, fixing a survivor $\omega=\omega(d,\tau)\in[\lambda,2\lambda]$ and a uniform separation $c_0=c_0(d,\tau)>0$ of $D/\nu$ in \eqref{eq:denom} from $0$, from $r\mu+s$ ($s:=d-r-j$), and (for $s\ge1$) from $r\mu+s-1+\tau$, independent of the refinement $\kappa\ge l'$ and $S$. Then there exist constants $c_1,c_2,c_4,c_4',c_{\mathrm{trunc}},\eta_1,\chi_0>0$, a refinement $\kappa=\kappa(d,\tau)\ge l'$, and integers $H_{\max},M_{\mathrm{diff}},N_{\mathrm{term}}\ge1$, all depending only on $(d,\tau)$---with $\Delta:=2\lambda m^{-\kappa}$ obeying $100d\Delta<c_0$, $H_{\max}:=\lceil 4(d+0.02-1.8)/\Delta\rceil$, $\mathcal K:=(H_{\max}+d+3)^{d+2}$, $1000\mathcal K d\chi_0<c_3(d)$ ($c_3\in(0,0.01)$ as in \S~\ref{high}), $0<c_2<\min(\Delta,c_1/4)$, $\eta_1<\min(c_2,\Delta,c_1,0.0005\tau)$, $\eta_{\iota+1}:=\chi_0^2\eta_\iota$ ($1\le\iota\le H_{\max}$), and
 \[
  u_0:=\frac{1}{2d}\min\bigl(c_0/10,\,0.001\tau,\,0.001\eta_{H_{\max}+1}\bigr)>0
 \]
-—such that for every polynomial $P(z)=\sum_{j=0}^d a_j z^j\in\Z[z]$ of degree $d$ with positive leading coefficient $a_d\ge1$, there exists $S_0=S_0(P,b,\tau)\ge\max(2^{1/\tau},4\sum_{j=0}^{d-1}|a_j|+2)$ such that the following holds uniformly for all real $S\ge S_0(P,b,\tau)$, every integer $1\le k\le S^{u_0}$, and every family of subintervals $I_h\subseteq[S,4S]$ ($1\le h<H:=\lfloor S^\tau\rfloor$). Put $\chi(n):=e(\gamma s_b(P(n)))$, $\nu:=\log_b S$, $A:=\lfloor 0.9\nu\rfloor$, $Q:=b^A$, $B:=\lfloor\tau\nu/4\rfloor$, $R_\iota:=\lfloor S^{\eta_\iota}\rfloor$, $G_\iota:=\lfloor S^{\eta_\iota/2}\rfloor$, $w_\iota:=\chi_0\eta_\iota\nu$, and $Y:=R_{H_{\max}+1}=\lfloor S^{\eta_{H_{\max}+1}}\rfloor$. Set $F_1(m):=P(k(m+h))$ and $F_2(m):=P(km)$ for $1\le h<H$, with full top boundary $T_*:=\lceil d\log_b(6kS)\rceil+C_P$ where $C_P:=\lceil\log_b(a_d+\sum_{j=0}^{d-1}|a_j|+1)\rceil+1\ge1$, so that $0<F_1(m),F_2(m)<b^{T_*}$ for all $m\in[S/2,5S]$ (in particular on $[S,5S]$), $1\le h<H$, and $S\ge S_0(P,b,\tau)$. Construct the Haight-grid bands $[p_{\iota-1},p_\iota)$ ($1\le\iota\le H_{\mathrm{band}}\le H_{\max}$) on $[2A,T_*]$ via Lem.~\ref{haight} and \S~\ref{grid} with shifts $q_\iota:=b^{a_\iota}M$ ($M\in[S^\mu,2S^\mu]$), padding $H_{\mathrm{band}}$ to $H_{\max}$ by zero coordinates as in \S~\ref{high}, and form the truncated-slot weight $W(h,m_0,M):=\prod K_{\sigma_{rj}}(\phi_{F_i,r,j,D})$ of \S~\ref{law} ($\sigma_{rj}=S^{-10(r+j)\Delta}$) retaining only positive slots $D>0$ with $D/\nu<r\mu+s-c_0$ for $F_2$, with $D/\nu<r\mu+s-1+\tau-c_0$ for $F_1$ when $s\ge1$, and no $F_1$-slots at $s=0$; its normalizer satisfies $Z\in[1,S^{\beta_W}]$, where $\beta_W:=\sum_{(i,r,j,D)}10(r+j)\Delta\ll_{d,\tau}10^{-\kappa}$ sums over all retained slots. Then:
+---such that for every polynomial $P(z)=\sum_{j=0}^d a_j z^j\in\Z[z]$ of degree $d$ with positive leading coefficient $a_d\ge1$, there exists $S_0=S_0(P,b,\tau)\ge\max(2^{1/\tau},4\sum_{j=0}^{d-1}|a_j|+2)$ such that the following holds uniformly for all real $S\ge S_0(P,b,\tau)$, every integer $1\le k\le S^{u_0}$, and every family of subintervals $I_h\subseteq[S,4S]$ ($1\le h<H:=\lfloor S^\tau\rfloor$). Put $\chi(n):=e(\gamma s_b(P(n)))$, $\nu:=\log_b S$, $A:=\lfloor 0.9\nu\rfloor$, $Q:=b^A$, $B:=\lfloor\tau\nu/4\rfloor$, $R_\iota:=\lfloor S^{\eta_\iota}\rfloor$, $G_\iota:=\lfloor S^{\eta_\iota/2}\rfloor$, $w_\iota:=\chi_0\eta_\iota\nu$, and $Y:=R_{H_{\max}+1}=\lfloor S^{\eta_{H_{\max}+1}}\rfloor$. Set $F_1(m):=P(k(m+h))$ and $F_2(m):=P(km)$ for $1\le h<H$, with full top boundary $T_*:=\lceil d\log_b(6kS)\rceil+C_P$ where $C_P:=\lceil\log_b(a_d+\sum_{j=0}^{d-1}|a_j|+1)\rceil+1\ge1$, so that $0<F_1(m),F_2(m)<b^{T_*}$ for all $m\in[S/2,5S]$ (in particular on $[S,5S]$), $1\le h<H$, and $S\ge S_0(P,b,\tau)$. Construct the Haight-grid bands $[p_{\iota-1},p_\iota)$ ($1\le\iota\le H_{\mathrm{band}}\le H_{\max}$) on $[2A,T_*]$ via Lem.~\ref{haight} and \S~\ref{grid} with shifts $q_\iota:=b^{a_\iota}M$ ($M\in[S^\mu,2S^\mu]$), padding $H_{\mathrm{band}}$ to $H_{\max}$ by zero coordinates as in \S~\ref{high}, and form the truncated-slot weight $W(h,m_0,M):=\prod K_{\sigma_{rj}}(\phi_{F_i,r,j,D})$ of \S~\ref{law} ($\sigma_{rj}=S^{-10(r+j)\Delta}$) retaining only positive slots $D>0$ with $D/\nu<r\mu+s-c_0$ for $F_2$, with $D/\nu<r\mu+s-1+\tau-c_0$ for $F_1$ when $s\ge1$, and no $F_1$-slots at $s=0$; its normalizer satisfies $Z\in[1,S^{\beta_W}]$, where $\beta_W:=\sum_{(i,r,j,D)}10(r+j)\Delta\ll_{d,\tau}10^{-\kappa}$ sums over all retained slots. Then:
 \begin{enumerate}
 \item \emph{Marginal and translation invariance.} $\E_{h,m_0}|\E_M W-Z|^2\ll S^{-c_1}$ on $[1,H)\times[S,4S)$ (and likewise for the quadrupled-width $W^+$ with $Z^+\le Z$), and for every shift $S_{\mathrm{shift}}=\sum_{\iota=1}^{H_{\mathrm{band}}}q_\iota u_\iota+Qy$ ($0\le u_\iota<R_\iota$, $0\le y<Y$), $|W(h,m_0+S_{\mathrm{shift}},M)-W(h,m_0,M)|\ll_\kappa S^{-8\Delta}W^+(h,m_0,M)$, giving $L^1$ shift-variation error $O(S^{-c_2})$ for $\mathcal M$ of density $W/Z$.
 \item \emph{Carry-free affine expansion.} On $\operatorname{supp}(W)$, every band $1\le\iota\le H_{\mathrm{band}}$ and both labels $i\in\{1,2\}$ satisfy $F_i(z+q_\iota u_\iota)=F_i(z)+q_\iota F_i'(z)u_\iota+O(b^{p_\iota}S^{-15\Delta})\pmod{b^{p_\iota}}$ for $z=m_0+\sum_{\iota'\ne\iota}q_{\iota'}u_{\iota'}+Qy$ (and likewise on every subword of $[p_{\iota-1},p_\iota)$).
@@ -2570,7 +2570,7 @@ Let $b\ge2$ and $\alpha\in\R$ with $(b-1)\alpha\notin\Z$, and let $C'\ge1$. Ther
 \]
 \end{lemma}
 \begin{proof}
-Write $\one_{n\equiv a\,(d)}=d^{-1}\sum_{t\bmod d}e(t(n-a)/d)$; this replaces $\theta$ by $\theta+t/d$, so it suffices to treat $d=1$. Split $I$ into its intersections with the dyadic ranges $[N,2N)$, $N=2^i\le C'X$. On each, Corollary~\ref{thm:gelfond-main} with $P(x)=x$, $D_0=1$, $R(n)=\theta n$ and $f=\Lambda$, respectively $f=1$, gives the bound $O(N^{1-c})$ with $c=c(b,1,\alpha,1)>0$ independent of $\theta$ and of the interval. Summing over $N$ gives the claim with $\sigma=\min(c,\frac12)$. (For $f=1$ this is Gelfond's theorem~\cite{Gel68}; for $f=\Lambda$ and $\theta=0$ it is the theorem of Mauduit and Rivat~\cite{MR10}.)
+Write $\one_{n\equiv a\,(d)}=d^{-1}\sum_{t\bmod d}e(t(n-a)/d)$; this replaces $\theta$ by $\theta+t/d$, so it suffices to treat $d=1$. The term $n=1$ (if in $I$) contributes $O(1)$; split $I\setminus\{1\}$ into its intersections with the dyadic ranges $[N,2N)$, $N=2^i\ge2$, $N\le C'X$. On each, Corollary~\ref{thm:gelfond-main} with $P(x)=x$, $D_0=1$, $R(n)=\theta n$ and $f=\Lambda$, respectively $f=1$, gives the bound $O(N^{1-c})$ with $c=c(b,1,\alpha,1)>0$ independent of $\theta$ and of the interval. Summing over $N$ gives the claim with $\sigma=\min(c,\frac12)$. (For $f=1$ this is Gelfond's theorem~\cite{Gel68}; for $f=\Lambda$ and $\theta=0$ it is the theorem of Mauduit and Rivat~\cite{MR10}.)
 \end{proof}
 
 \begin{lemma}[Comparison of cutoffs]\label{lem:cutoff-compare}
@@ -2607,7 +2607,7 @@ where, with $\Delta_hf(u):=f(u)\overline{f(u+h)}$,
 \[
  A(h):=X^{-1}\sum_{n\in\Z}\E_{\mathbf m\in[M]^r}\prod_{i=1}^k\Delta_hf_i\bigl(n+P_i(\mathbf m)\bigr).
 \]
-For each fixed $h$ this is an unweighted polynomial average with fixed polynomials. The proof of Lemma~\ref{N-AL:T2} (the PET induction, the concatenation theorem of~\cite{KKL26}, and the localization to windows of length $H=\lfloor X^{1/3+\eta_1}\rfloor$ with $0<\eta_1<\min(\eta/3,1/12)$ fixed) applies to it with the $1$-bounded functions $\Delta_hf_i$ and gives $s=O_{k,d,r}(1)$, $C_0=O_{k,d,r}(1)$ and $\eta'>0$ such that
+For each fixed $h$ this is an unweighted polynomial average with fixed polynomials. For $k=1$ it does not depend on $\mathbf m$, and averaging over windows $J_z=[z,z+H)$ of length $H=\lfloor X^{1/3+\eta_1}\rfloor$ ($0<\eta_1<\min(\eta/3,1/12)$ fixed) yields~\eqref{eq:step-weight} directly via $s=2$ below. For $k\ge2$ the proof of Lemma~\ref{N-AL:T2} (the PET induction, the concatenation theorem of~\cite{KKL26}, and the localization to windows $J_z$ of length $H$, taking $s\ge2$ by monotonicity of Gowers norms if the linear case gives $s=1$) applies to $A(h)$ with the $1$-bounded functions $\Delta_hf_i$ and gives $s=O_{k,d,r}(1)$, $C_0=O_{k,d,r}(1)$ and $\eta'>0$ such that
 \[
  |A(h)|^{C_0}\ll X^{-1}\sum_{z\in[-2C'X,2C'X]}\|\Delta_hf_{i_1}\|_{U^s(J_z)}^{2^s}+X^{-\eta'},\qquad J_z=[z,z+H).
 \]
@@ -2683,18 +2683,18 @@ since $7/24<1/3$.
 \begin{itemize}
 \item For $\frac12\le\sigma\le\frac7{10}$, the fourth moment $\int_{-T'}^{T'}|L(\frac12+it,\chi^*)|^4dt\ll q^*T'L^4\ll_\varepsilon(T')^{1+\varepsilon}$~\cite{Mon71} gives Ingham's bound $N(\sigma,T',\chi^*)\ll_\varepsilon(T')^{\frac{3(1-\sigma)}{2-\sigma}+\varepsilon}\le(T')^{\frac{30}{13}(1-\sigma)+\varepsilon}$.
 \item For $\frac7{10}\le\sigma\le1$ take zero-detection parameters $X_0=(T')^{\varepsilon_1}$ and $Y_0=(T')^{1/2}$. Class-II zeros satisfy $R_{\mathrm{II}}Y_0^{4\sigma-2}\ll L^CX_0^2\int_{-2T'}^{2T'}|L(\frac12+it,\chi^*)|^4dt\ll L^{C'}X_0^2q^*T'$, whence $R_{\mathrm{II}}\ll_\varepsilon(T')^{2(1-\sigma)+\varepsilon}\le(T')^{\frac{30}{13}(1-\sigma)+\varepsilon}$.
-\item For class-I zeros, partial summation gives a $1$-separated set of $R_{\mathrm I}$ ordinates at which $|\sum_{N\le n<N'}b_nn^{-i\gamma}|\ge V:=N^\sigma L^{-2}$ for some dyadic $N=(T')^{\alpha_N}\in[X_0,Y_0L^2]$ (so $\alpha_N\in(0,\frac12]$ up to $o(1)$), with $|b_n|=|a_n\chi^*(n)|N^{-\varepsilon}\le1$. Raising to an integer power $k\ge1$, with $k\le\lceil\frac{10}{13\varepsilon_1}\rceil$ so that $k$ is bounded, gives a Dirichlet polynomial of length $M=N^k=(T')^\alpha$, $\alpha=k\alpha_N$, whose coefficients are bounded by a divisor function, hence by $M^\varepsilon$; after division by $M^\varepsilon$ it has $1$-bounded coefficients and takes values of modulus at least $M^{\sigma-\varepsilon}L^{-2k}$ at the same ordinates. Montgomery's mean value theorem gives $R_{\mathrm I}\ll_\varepsilon(T')^{\max(2\alpha(1-\sigma),\,1+\alpha(1-2\sigma))+\varepsilon}$, which is $\le(T')^{\frac{30}{13}(1-\sigma)+\varepsilon}$ for $\alpha\in I_{\mathrm{MVT}}(\sigma)=\bigl[\frac{30\sigma-17}{13(2\sigma-1)},\frac{15}{13}\bigr]$. The theorem of Guth and Maynard~\cite[Thm.~1.1]{GM24}, valid for arbitrary $1$-bounded coefficients and hence for the coefficients $b_n$ attached to the single character $\chi^*$, gives $R_{\mathrm I}\ll_\varepsilon(T')^{\max(2\alpha(1-\sigma),\,\alpha(\frac{18}5-4\sigma),\,1+\alpha(\frac{12}5-4\sigma))+\varepsilon}$, which is $\le(T')^{\frac{30}{13}(1-\sigma)+\varepsilon}$ for $\alpha\in I_{\mathrm{GM}}(\sigma)=\bigl[\frac{5(30\sigma-17)}{52(5\sigma-3)},\min\bigl(\frac{15}{13},\frac{15(1-\sigma)}{26(9/10-\sigma)_+}\bigr)\bigr]$. On $[\frac7{10},1]$ the function $\frac{5(30\sigma-17)}{52(5\sigma-3)}$ is decreasing with maximum $\frac{10}{13}$ at $\sigma=\frac7{10}$, and on $[\frac7{10},\frac9{10})$ the intervals $I_{\mathrm{GM}}(\sigma)$ and $I_{\mathrm{MVT}}(\sigma)$ overlap, because $15(1-\sigma)(2\sigma-1)-2(30\sigma-17)(\frac9{10}-\sigma)=30\sigma^2-43\sigma+15.6>0$ (its discriminant is $43^2-4\cdot30\cdot15.6=-23$). Hence $I_{\mathrm{GM}}(\sigma)\cup I_{\mathrm{MVT}}(\sigma)\supset[\frac{10}{13},\frac{15}{13}]$ for every $\sigma\in[\frac7{10},1]$. For any $\alpha_N\in(0,\frac12]$: if $\alpha_N\ge\frac5{13}$, then $k=2$ gives $2\alpha_N\in[\frac{10}{13},1]$; if $\alpha_N<\frac5{13}$, then $k=\lceil\frac{10}{13\alpha_N}\rceil\ge3$ gives $k\alpha_N\in[\frac{10}{13},\frac{10}{13}+\alpha_N)\subset[\frac{10}{13},\frac{15}{13}]$. Thus $R_{\mathrm I}\ll_\varepsilon(T')^{\frac{30}{13}(1-\sigma)+\varepsilon}$ for all $\sigma\in[\frac7{10},1]$.
+\item For class-I zeros, partial summation gives a $1$-separated set of $R_{\mathrm I}$ ordinates at which $|\sum_{N\le n<N'}b_nn^{-i\gamma}|\ge V:=N^{\sigma-\varepsilon} L^{-2}$ for some dyadic $N=(T')^{\alpha_N}\in[X_0,Y_0L^2]$ (so $\alpha_N\in(0,\frac12]$ up to $o(1)$), with $|b_n|=|a_n\chi^*(n)|/(C_\varepsilon N^{\varepsilon})\le1$. Raising to an integer power $k\ge1$, with $k\le\lceil\frac{10}{13\varepsilon_1}\rceil$ so that $k$ is bounded, and splitting $[N^k,(2N)^k)$ into $k$ dyadic blocks of lengths $M\asymp_k N^k$ (pigeonholing one block) gives a dyadic Dirichlet polynomial of length $M\asymp_k N^k=(T')^{\alpha+o(1)}$, $\alpha=k\alpha_N$, whose coefficients are bounded by a divisor function, hence by $C_\varepsilon' M^\varepsilon$; after division by $C_\varepsilon' M^\varepsilon$ it has $1$-bounded coefficients and takes values of modulus at least $k^{-1}M^{\sigma-2\varepsilon}L^{-2k}$ at $\ge R_{\mathrm I}/k$ of the ordinates. Montgomery's mean value theorem gives $R_{\mathrm I}\ll_\varepsilon(T')^{\max(2\alpha(1-\sigma),\,1+\alpha(1-2\sigma))+\varepsilon}$, which is $\le(T')^{\frac{30}{13}(1-\sigma)+\varepsilon}$ for $\alpha\in I_{\mathrm{MVT}}(\sigma)=\bigl[\frac{30\sigma-17}{13(2\sigma-1)},\frac{15}{13}\bigr]$. The theorem of Guth and Maynard~\cite[Thm.~1.1]{GM24}, valid for arbitrary $1$-bounded coefficients and hence for the coefficients $b_n$ attached to the single character $\chi^*$, gives $R_{\mathrm I}\ll_\varepsilon(T')^{\max(2\alpha(1-\sigma),\,\alpha(\frac{18}5-4\sigma),\,1+\alpha(\frac{12}5-4\sigma))+\varepsilon}$, which is $\le(T')^{\frac{30}{13}(1-\sigma)+\varepsilon}$ for $\alpha\in I_{\mathrm{GM}}(\sigma)=\bigl[\frac{5(30\sigma-17)}{52(5\sigma-3)},\min\bigl(\frac{15}{13},\frac{15(1-\sigma)}{26(9/10-\sigma)_+}\bigr)\bigr]$. On $[\frac7{10},1]$ the function $\frac{5(30\sigma-17)}{52(5\sigma-3)}$ is decreasing with maximum $\frac{10}{13}$ at $\sigma=\frac7{10}$, and on $[\frac7{10},\frac9{10})$ the intervals $I_{\mathrm{GM}}(\sigma)$ and $I_{\mathrm{MVT}}(\sigma)$ overlap, because $15(1-\sigma)(2\sigma-1)-2(30\sigma-17)(\frac9{10}-\sigma)=30\sigma^2-43\sigma+15.6>0$ (its discriminant is $43^2-4\cdot30\cdot15.6=-23$). Hence $I_{\mathrm{GM}}(\sigma)\cup I_{\mathrm{MVT}}(\sigma)\supset[\frac{10}{13},\frac{15}{13}]$ for every $\sigma\in[\frac7{10},1]$. For any $\alpha_N\in(0,\frac12]$: if $\alpha_N\ge\frac5{13}$, then $k=2$ gives $2\alpha_N\in[\frac{10}{13},1]$; if $\alpha_N<\frac5{13}$, then $k=\lceil\frac{10}{13\alpha_N}\rceil\ge3$ gives $k\alpha_N\in[\frac{10}{13},\frac{10}{13}+\alpha_N)\subset[\frac{10}{13},\frac{15}{13}]$. Thus $R_{\mathrm I}\ll_\varepsilon(T')^{\frac{30}{13}(1-\sigma)+\varepsilon}$ for all $\sigma\in[\frac7{10},1]$.
 \end{itemize}
-Now split $\sigma\in[\frac12,1]$ at $\sigma=\frac45$.
+Now let $\sigma_1\in[\frac45,1)$ be a fixed threshold at which Jutila's log-free zero-density estimate~\cite[Thm.~1]{Jut77} holds with $\varepsilon_0=1/100$, and split $\sigma\in[\frac12,1]$ at $\sigma=\sigma_1$.
 \begin{itemize}
-\item On $\frac12\le\sigma\le\frac45$ fix $\varepsilon:=\frac1{10}A\eta$ in the bound $N(\sigma,2T',\chi^*)\ll_\varepsilon(T')^{A(1-\sigma)+\varepsilon}$. Since $A(1-\theta_0)=2$, for $T_*<T'\le T_1\le X^{1-\theta_0-\eta}$ we have $(T')^{A(1-\sigma)+\varepsilon}X^{-2(1-\sigma)}\le X^{-A\eta(1-\sigma)+\varepsilon}\le X^{-\frac1{10}A\eta}$, and for $T_1<T'\le T_0$ the additional factor is $(T_1/T')^{2-A(1-\sigma)-\varepsilon}\le1$, because $A(1-\sigma)\le A/2\le6/5$. This range contributes a power saving $O((H')^2X^{-\frac1{10}A\eta}L^{O(1)})$.
-\item On $\frac45\le\sigma\le1$ we use Jutila's zero-density estimate~\cite[Thm.~1]{Jut77}, which has neither an $\varepsilon$ in the exponent of $T'$ beyond the factor $2+\varepsilon_0$ nor a power of the logarithm: with $Q_0:=\max(q^*,2)$, $T'\ge1$ and $\varepsilon_0=1/100$,
+\item On $\frac12\le\sigma\le\sigma_1$ fix $\varepsilon:=\min\bigl(\frac12(1-\sigma_1)A\eta,\frac12\bigr)$ in the bound $N(\sigma,2T',\chi^*)\ll_\varepsilon(T')^{A(1-\sigma)+\varepsilon}$. Since $A(1-\theta_0)=2$, for $T_*<T'\le T_1\le X^{1-\theta_0-\eta}$ we have $(T')^{A(1-\sigma)+\varepsilon}X^{-2(1-\sigma)}\le X^{-A\eta(1-\sigma)+\varepsilon}\le X^{-\frac12(1-\sigma_1)A\eta}$, and for $T_1<T'\le T_0$ the additional factor is $(T_1/T')^{2-A(1-\sigma)-\varepsilon}\le1$, because $A(1-\sigma)+\varepsilon\le A/2+1/2\le17/10<2$. This range contributes a power saving $O((H')^2X^{-\frac12(1-\sigma_1)A\eta}L^{O(1)})$.
+\item On $\sigma_1\le\sigma\le1$ Jutila's estimate~\cite[Thm.~1]{Jut77} has neither an $\varepsilon$ in the exponent of $T'$ beyond $2+\varepsilon_0$ nor a power of the logarithm: with $Q_0:=\max(q^*,2)$, $T'\ge1$ and $\varepsilon_0=1/100$,
 \[
  N(\sigma,2T',\chi^*)\le\sum_{q\le Q_0}\ \sideset{}{^*}\sum_{\chi\bmod q}N(\sigma,2T',\chi)\ll(Q_0^2T')^{2.01(1-\sigma)}\ll(T')^{2.04(1-\sigma)}\le(T')^{A(1-\sigma)},
 \]
 using $Q_0^2\le(T')^{4L^{-1/24}}\le(T')^{0.01}$ for $T'>T_*$ and $2.04<\frac{30}{13}<\frac{12}5$. Hence $(T')^{A(1-\sigma)}X^{-2(1-\sigma)}\le X^{-A\eta(1-\sigma)}$ for $T_*<T'\le T_1$, and $(T_1/T')^{2-A(1-\sigma)}\le1$ for $T_1<T'\le T_0$.
 \end{itemize}
-Summing by parts over $\sigma\in[\frac12,1-c_{\mathrm{rvk}}L^{-2/3}(\log L)^{-1/3}]$, beyond which there are no zeros by the zero-free region, the range $\sigma\ge\frac45$ contributes $\ll(H')^2L^{O(1)}\sup_{\sigma}X^{-A\eta(1-\sigma)}\ll(H')^2\exp(-c\,L^{1/3}(\log L)^{-1/3})$. This proves~\eqref{eq:single-chi}.
+Summing by parts over $\sigma\in[\frac12,1-c_{\mathrm{rvk}}L^{-2/3}(\log L)^{-1/3}]$, beyond which there are no zeros by the zero-free region, the range $\sigma\ge\sigma_1$ contributes $\ll(H')^2L^{O(1)}\sup_{\sigma}X^{-A\eta(1-\sigma)}\ll(H')^2\exp(-c\,L^{1/3}(\log L)^{-1/3})$. This proves~\eqref{eq:single-chi}.
 \end{proof}
 
 \subsection{Proof of Theorem~\ref{thm:C-triples}\textup{(a)}}
@@ -3766,9 +3766,7 @@ Use Theorems~\ref{N-SC:T1} and~\ref{N-SC:T3} and the final Heath-Brown
 splitting, and Theorem~\ref{N-MA:T1}, whose auxiliary
 results are in Appendix~\ref{N-QU}, Appendix~\ref{N-CO} and
 Appendix~\ref{N-SY}. The two pointwise Type I inputs below
-are Ter\"av\"ainen,
-\href{https://arxiv.org/pdf/2610.03707}{2610.03707}, Propositions
-4.3 and 4.5. They are inverse statements with their own scale
+are Ter\"av\"ainen~\cite[Propositions 4.3 and 4.5]{Ter26}. They are inverse statements with their own scale
 alternatives, independently of the $5/8$ range of his main theorem.
 
 Here is a bookkeeping convention for the proof. Starting with
@@ -3879,8 +3877,7 @@ and $\log y=D_0$.
 \begin{proof}
 Divide $\Lambda-C_y$ by $O(L)$ to get a one-bounded input.
 If the conclusion fails at a start, apply the Leng--Sah--Sawhney
-inverse theorem in Altman--Sawhney,
-\href{https://arxiv.org/pdf/2506.13010}{2506.13010}, Theorem 2.13.
+inverse theorem in Altman--Sawhney~\cite[Theorem 2.13]{AS25}.
 After translating from $[H]$ and normalizing the Lipschitz test
 it gives degree $\le s-1$, dimension $\le L^{O_s(\sigma)}$ and
 complexity, Lipschitz norm and reciprocal correlation at most
@@ -3935,9 +3932,7 @@ and $|t|\le X^{C_1}$, a zero-free width is
                    c_0 D/L
 \end{equation}
 to the left of one. At $|t|\le 6$ use the classical Dirichlet
-zero-free region with real exception removed by Banks,
-\href{https://arxiv.org/pdf/2610.15483}{2610.15483},
-Theorem 1.1 and Remark 7.1, giving
+zero-free region with real exception removed by Banks~\cite[Theorem 1.1 and Remark 7.1]{Banks26}, giving
 $(1-\beta)\log q\ge0.003$ for real primitive conductors
 $q\ge10^{10}$ in its range. Finitely many smaller conductors
 are harmless by nonvanishing on the one-line. For $|t|\ge 5$
@@ -3945,9 +3940,7 @@ let $r=(\log L/L)^{2/3}$. In $1-2r\le\sigma\le 1+2r$,
 \[
                   \log |L(\sigma+it,\chi)|\ll_{C_1}\log L.
 \]
-Indeed use Ford, \href{https://www.ford126.web.illinois.edu/wwwpapers/zetabd.pdf}
-{\emph{Vinogradov's integral and bounds for the Riemann zeta
-function}}, Theorem 1, second inequality, in the Hurwitz expansion.
+Indeed use Ford~\cite[Theorem 1, second inequality]{For02} in the Hurwitz expansion.
 The initial terms contribute at most
 $q^{2r}(1+\log q)$ and the tails at most
 $O(q^{2r}|t|^{4.45(2r)^{3/2}}\log^{2/3}|t|)$ on the left.
@@ -3990,8 +3983,7 @@ on
 Put $W=\exp(b_0D)$ with sufficiently small fixed $b_0>0$.
 For either $V=W$ or $V=W^{1/40000}$, if
 $q\le V^{1/1000}$ and $V\le |t|\le X^{C_1}$, this sum is
-$\ll V^{-2/5}$. For $1,\log$ use MSTT I,
-\href{https://arxiv.org/pdf/2204.03754}{2204.03754}, Lemma 3.9(i)
+$\ll V^{-2/5}$. For $1,\log$ use~\cite[Lemma 3.9(i)]{MSTT23}
 at a fixed sufficiently large power of $X$, and partial summation.
 Factor out $g=(b,q)$ and use character orthogonality on units modulo
 $q/g$, with $P/g\ge X^{\lambda/2}$. The loss from logarithms
@@ -4590,8 +4582,7 @@ the prescribed interval. Thus
  \left|\sum_{z<n\le z+MH}(\alpha_0*\beta_0)(n) F(g_z(n)\Gamma)\right|
                  \gg MH/\text{(controlled cost)} .
 \]
-Use Ter\"av\"ainen, \href{https://arxiv.org/pdf/2610.03707}{2610.03707},
-Proposition 5.2, with parameters $(z,MH,M_0)$ in place of
+Use Ter\"av\"ainen~\cite[Proposition 5.2]{Ter26}, with parameters $(z,MH,M_0)$ in place of
 $(X,H,A)$ and a delayed filtration. The Type II second and fourth
 moments are immediate. The short-side alternative is excluded:
 $\max(M_0,z/M_0)\ll\max(M,X)=M$, while $H$ dominates every
@@ -4731,9 +4722,7 @@ above. Equalities of bounded-degree log polynomials on the progression
 extend identically. Induct on the step $t$. The trivial character
 needs no reduction. In step one expand on the torus by Fej\'er
 approximation, select a character retaining a large mean, and apply
-Leng, \href{https://arxiv.org/pdf/2312.10772v5}{2312.10772v5},
-Theorem 4, or Ter\"av\"ainen,
-\href{https://arxiv.org/pdf/2610.03707}{2610.03707}, Theorem 3.13.
+Leng~\cite[Theorem 4]{Len23}, or Ter\"av\"ainen~\cite[Theorem 3.13]{Ter26}.
 The selected character agrees with $\chi$ on $K$ by translation
 of its Fourier coefficient. The factorization in the latter theorem
 has the selected character trivial on its subgroup, as required.
@@ -5423,13 +5412,11 @@ dimensions are admissible. Choose $C_0,B$ in the theorem to dominate
 this finite list of thresholds.
 
 We use the Leng--Sah--Sawhney inverse theorem in the interval form of
-Altman--Sawhney, \href{https://arxiv.org/pdf/2506.13010}{2506.13010},
-Theorem 2.13. A one-bounded input of interval $U^s$ norm at least
+Altman--Sawhney~\cite[Theorem 2.13]{AS25}. A one-bounded input of interval $U^s$ norm at least
 a reciprocal admissible cost correlates at that quality with a
 polynomial nilsequence of bounded degree, with dimension as above,
 admissible complexity and admissible Lipschitz norm. Divide by the
-latter if necessary to have a one-bounded test. We also use Leng,
-\href{https://arxiv.org/pdf/2312.10772v5}{2312.10772v5}, Theorem 4.
+latter if necessary to have a one-bounded test. We also use Leng~\cite[Theorem 4]{Len23}.
 For a degree-$l$, dimension-$D'$ nilsequence of step $s$ on a
 $(1+2r)$-dimensional box with mean of modulus $\rho$, Lipschitz norm
 and complexity $\le K$, and nonzero last lower central frequency
@@ -5751,8 +5738,7 @@ For $t\ge3$ the classical Mertens function bound gives
 \begin{equation}\label{N-MI:vk}
  U(t)=1+O(\exp(-c(\log t)^{3/5}(\log\log(3t))^{-1/5})).
 \end{equation}
-For instance use Lee--Leong,
-\href{https://arxiv.org/pdf/2208.06141}{2208.06141}, Theorem 2.2,
+For instance use Lee--Leong~\cite[Theorem 2.2]{LL22},
 third region, on $\sum_{l\le t}\mu(l)$ and partially sum the two
 tails with weights $1/l$ and $(\log l)/l$. Polynomial logarithmic
 factors can be absorbed by decreasing $c$. The infinite sums are
@@ -6861,6 +6847,9 @@ AI tools assisted in developing and checking proofs, computations, and text; the
 \bibitem[Alp26]{Alp26}
 L.~Alp\"oge, RH/GRH, \texttt{alpo.ge/remark.pdf} (20 Nov.\ 2026); Lean \texttt{math.mit.edu/\textasciitilde drew/grh/}; FRO/Mathlib (21 Nov.).
 
+\bibitem[AS25]{AS25}
+D.~Altman and M.~Sawhney, \emph{On polynomial progressions via transference}, arXiv:2506.13010.
+
 \bibitem[Ban26]{Banks26}
 W.~Banks, \emph{Eliminating Landau--Siegel zeros}, arXiv:2610.15483 (2026).
 
@@ -6935,6 +6924,12 @@ N.~Kravitz, B.~Kuca, and J.~Leng, \emph{Quantitative concatenation for polynomia
 \bibitem[Kou15]{Kou15}
 D.~Koukoulopoulos, \emph{Primes in short arithmetic progressions}, arXiv:1405.6592v2.
 
+\bibitem[Len23]{Len23}
+J.~Leng, \emph{Efficient equidistribution of nilsequences}, arXiv:2312.10772v5.
+
+\bibitem[LL22]{LL22}
+E.~S.~Lee and N.~Leong, \emph{New explicit bounds for Mertens function and the reciprocal of the Riemann zeta-function}, arXiv:2208.06141.
+
 \bibitem[LOS]{LOS}
 R.~J.~Lemke Oliver and A.~Smith, \emph{Faithful Artin induction and the Chebotarev density theorem}, arXiv:2405.08383.
 
@@ -6967,6 +6962,9 @@ K.~Matom\"aki and X.~Shao, \emph{Discorrelation between primes in short interval
 
 \bibitem[MS04]{MS04}
 H.~L.~Montgomery and K.~Soundararajan, \emph{Primes in short intervals}, CMP \textbf{252} (2004), 589--617.
+
+\bibitem[MSTT23]{MSTT23}
+K.~Matom\"aki, X.~Shao, T.~Tao, and J.~Ter\"av\"ainen, \emph{Higher uniformity of arithmetic functions in short intervals~I. All intervals}, Forum Math.\ Pi \textbf{11} (2023), e29; arXiv:2204.03754.
 
 \bibitem[MTW26]{MTW26}
 L.~Matthiesen, J.~Ter\"av\"ainen, and M.~Wang, \emph{Quantitative asymptotics for polynomial patterns in the primes}, arXiv:2405.12190.

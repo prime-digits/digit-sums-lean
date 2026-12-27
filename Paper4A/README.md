@@ -2,7 +2,7 @@
 
 **Prime values of polynomial patterns of every fixed length at steps above the cube-root scale, with digit-sum conditions**
 
-Martin Miller. Version of 26 December 2026 (150 pages).
+Martin Miller. Version of 27 December 2026 (151 pages).
 
 - `Paper4A_Prime_Patterns_And_Digit_Sums.pdf`
 - `Paper4A_Prime_Patterns_And_Digit_Sums.tex` (single file; compiles with `pdflatex`, run twice)
